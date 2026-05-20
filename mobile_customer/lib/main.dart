@@ -66,19 +66,34 @@ class AppGate extends StatefulWidget {
 }
 
 class _AppGateState extends State<AppGate> {
-  bool _hasCompletedOnboarding = false;
+  AppStartStep _step = AppStartStep.onboarding;
 
   @override
   Widget build(BuildContext context) {
-    if (!_hasCompletedOnboarding) {
-      return OnboardingScreen(
-        onComplete: () => setState(() => _hasCompletedOnboarding = true),
-      );
+    switch (_step) {
+      case AppStartStep.onboarding:
+        return OnboardingScreen(
+          onComplete: () => setState(() => _step = AppStartStep.signup),
+        );
+      case AppStartStep.signup:
+        return SignUpScreen(
+          onComplete: () => setState(() => _step = AppStartStep.recharge),
+        );
+      case AppStartStep.recharge:
+        return FirstRechargeScreen(
+          onComplete: () => setState(() => _step = AppStartStep.firstTicket),
+        );
+      case AppStartStep.firstTicket:
+        return FirstTicketScreen(
+          onComplete: () => setState(() => _step = AppStartStep.app),
+        );
+      case AppStartStep.app:
+        return const AppShell();
     }
-
-    return const AppShell();
   }
 }
+
+enum AppStartStep { onboarding, signup, recharge, firstTicket, app }
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -89,6 +104,20 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell> {
   int _selectedIndex = 0;
+  bool _hasShownTour = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_hasShownTour) {
+      _hasShownTour = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _showTourSheet();
+        }
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -108,6 +137,11 @@ class _AppShellState extends State<AppShell> {
       appBar: AppBar(
         title: const _BrandMark(),
         actions: [
+          IconButton(
+            tooltip: 'App guide',
+            icon: const Icon(Icons.lightbulb_outline_rounded),
+            onPressed: _showTourSheet,
+          ),
           IconButton(
             tooltip: 'Notification inbox',
             icon: const Icon(Icons.notifications_none_rounded),
@@ -241,6 +275,44 @@ class _AppShellState extends State<AppShell> {
             icon: Icons.support_agent_rounded,
             title: 'Priority support',
             value: 'WhatsApp + email',
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showTourSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => const _SimpleSheet(
+        title: 'Quick guide',
+        icon: Icons.lightbulb_outline_rounded,
+        children: [
+          _TimelineRow(
+            title: 'Home',
+            body: 'See open chances and recent winners.',
+            color: PbcColors.purple,
+          ),
+          _TimelineRow(
+            title: 'Find chances',
+            body: 'Pick cash wins or shop wins before you pay.',
+            color: PbcColors.orange,
+          ),
+          _TimelineRow(
+            title: 'Scan',
+            body: 'Scan a shop QR. We check the shop first.',
+            color: PbcColors.green,
+          ),
+          _TimelineRow(
+            title: 'Tickets',
+            body: 'See your ticket, payment number, and result.',
+            color: PbcColors.purple,
+          ),
+          _TimelineRow(
+            title: 'Wallet',
+            body: 'Add money, see wins, and cash out.',
+            color: PbcColors.green,
           ),
         ],
       ),
@@ -429,6 +501,611 @@ class _OnboardingPage extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class SignUpScreen extends StatefulWidget {
+  const SignUpScreen({super.key, required this.onComplete});
+
+  final VoidCallback onComplete;
+
+  @override
+  State<SignUpScreen> createState() => _SignUpScreenState();
+}
+
+class _SignUpScreenState extends State<SignUpScreen> {
+  int _step = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return _StartFlowShell(
+      title: 'Create account',
+      subtitle: 'Use your phone number. It is fast.',
+      stepText: 'Step ${_step + 1} of 3',
+      progress: (_step + 1) / 3,
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        child: switch (_step) {
+          0 => _SignupPhoneStep(onNext: () => setState(() => _step = 1)),
+          1 => _SignupCodeStep(onNext: () => setState(() => _step = 2)),
+          _ => _SignupDoneStep(onNext: widget.onComplete),
+        },
+      ),
+    );
+  }
+}
+
+class _SignupPhoneStep extends StatelessWidget {
+  const _SignupPhoneStep({required this.onNext});
+
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      key: const ValueKey('signup-phone'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _BigFlowIcon(icon: Icons.phone_android_rounded),
+          const SizedBox(height: 18),
+          Text(
+            'What is your phone number?',
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'We send a short code to this number.',
+            style: TextStyle(color: PbcColors.muted, height: 1.35),
+          ),
+          const SizedBox(height: 18),
+          const _ReadOnlyField(label: 'Name', value: 'Amina Okafor'),
+          const SizedBox(height: 12),
+          const _ReadOnlyField(label: 'Phone', value: '0801 234 5678'),
+          const SizedBox(height: 18),
+          const _TrustBanner(
+            icon: Icons.lock_outline_rounded,
+            title: 'Your number is safe',
+            body: 'We use it to log you in and send ticket messages.',
+          ),
+          const SizedBox(height: 20),
+          _PrimaryFlowButton(
+            label: 'Send code',
+            icon: Icons.sms_outlined,
+            onPressed: onNext,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SignupCodeStep extends StatelessWidget {
+  const _SignupCodeStep({required this.onNext});
+
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      key: const ValueKey('signup-code'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _BigFlowIcon(icon: Icons.password_rounded),
+          const SizedBox(height: 18),
+          Text(
+            'Enter your code',
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'This proves the phone number is yours.',
+            style: TextStyle(color: PbcColors.muted, height: 1.35),
+          ),
+          const SizedBox(height: 18),
+          Row(
+            children: const [
+              _CodeBox(value: '4'),
+              _CodeBox(value: '8'),
+              _CodeBox(value: '2'),
+              _CodeBox(value: '1'),
+            ],
+          ),
+          const SizedBox(height: 18),
+          const _TrustBanner(
+            icon: Icons.verified_user_outlined,
+            title: 'Code checked',
+            body: 'Next, set your safety PIN.',
+          ),
+          const SizedBox(height: 20),
+          _PrimaryFlowButton(
+            label: 'Check code',
+            icon: Icons.check_circle_outline_rounded,
+            onPressed: onNext,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SignupDoneStep extends StatelessWidget {
+  const _SignupDoneStep({required this.onNext});
+
+  final VoidCallback onNext;
+
+  @override
+  Widget build(BuildContext context) {
+    return SingleChildScrollView(
+      key: const ValueKey('signup-done'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _BigFlowIcon(
+            icon: Icons.verified_rounded,
+            color: PbcColors.green,
+          ),
+          const SizedBox(height: 18),
+          Text(
+            'Account ready',
+            style: Theme.of(
+              context,
+            ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Your PIN is on. Now add money to buy your first ticket.',
+            style: TextStyle(color: PbcColors.muted, height: 1.35),
+          ),
+          const SizedBox(height: 18),
+          const _TimelineRow(
+            title: 'Phone checked',
+            body: '0801 234 5678 is ready for tickets and messages.',
+            color: PbcColors.green,
+          ),
+          const _TimelineRow(
+            title: 'PIN set',
+            body: 'Use your PIN when you cash out or spend wins.',
+            color: PbcColors.purple,
+          ),
+          const SizedBox(height: 20),
+          _PrimaryFlowButton(
+            label: 'Add money',
+            icon: Icons.account_balance_wallet_outlined,
+            onPressed: onNext,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class FirstRechargeScreen extends StatefulWidget {
+  const FirstRechargeScreen({super.key, required this.onComplete});
+
+  final VoidCallback onComplete;
+
+  @override
+  State<FirstRechargeScreen> createState() => _FirstRechargeScreenState();
+}
+
+class _FirstRechargeScreenState extends State<FirstRechargeScreen> {
+  int _amount = 2000;
+  bool _paid = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return _StartFlowShell(
+      title: 'Add money',
+      subtitle: 'Put money in your wallet before you buy.',
+      stepText: 'First top up',
+      progress: _paid ? 1 : 0.65,
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const _BigFlowIcon(icon: Icons.account_balance_wallet_rounded),
+            const SizedBox(height: 18),
+            Text(
+              _paid ? 'Money added' : 'Choose amount',
+              style: Theme.of(
+                context,
+              ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _paid
+                  ? 'Your wallet can now buy tickets.'
+                  : 'Start small. You can add more later.',
+              style: const TextStyle(color: PbcColors.muted, height: 1.35),
+            ),
+            const SizedBox(height: 18),
+            _WalletBalancePanel(
+              balance: _paid ? _amount : 0,
+              note: _paid ? 'Ready to buy ticket' : 'Current wallet',
+            ),
+            const SizedBox(height: 18),
+            if (!_paid)
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final amount in const [1000, 2000, 5000, 10000])
+                    ChoiceChip(
+                      label: Text(formatNaira(amount)),
+                      selected: _amount == amount,
+                      onSelected: (_) => setState(() => _amount = amount),
+                    ),
+                ],
+              )
+            else
+              _TrustBanner(
+                icon: Icons.receipt_long_outlined,
+                title: 'Receipt saved',
+                body: 'Payment number PBC-TOP-2041 is in your money history.',
+              ),
+            const SizedBox(height: 18),
+            const _TimelineRow(
+              title: 'Pay with card or bank transfer',
+              body: 'Your money shows after payment is checked.',
+              color: PbcColors.orange,
+            ),
+            const SizedBox(height: 20),
+            _PrimaryFlowButton(
+              label: _paid ? 'Buy first ticket' : 'Add ${formatNaira(_amount)}',
+              icon: _paid
+                  ? Icons.confirmation_number_outlined
+                  : Icons.lock_outline_rounded,
+              onPressed: () {
+                if (_paid) {
+                  widget.onComplete();
+                  return;
+                }
+                setState(() => _paid = true);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class FirstTicketScreen extends StatefulWidget {
+  const FirstTicketScreen({super.key, required this.onComplete});
+
+  final VoidCallback onComplete;
+
+  @override
+  State<FirstTicketScreen> createState() => _FirstTicketScreenState();
+}
+
+class _FirstTicketScreenState extends State<FirstTicketScreen> {
+  int _quantity = 1;
+  bool _bought = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final cycle = SampleData.cycles.first;
+    final total = cycle.ticketPrice * _quantity;
+    final walletBalance = 2000 - (_bought ? total : 0);
+
+    return _StartFlowShell(
+      title: 'Buy ticket',
+      subtitle: 'Use wallet money to buy your first ticket.',
+      stepText: 'First ticket',
+      progress: _bought ? 1 : 0.82,
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _WalletBalancePanel(
+              balance: walletBalance,
+              note: _bought ? 'After buying ticket' : 'Wallet money',
+            ),
+            const SizedBox(height: 16),
+            CycleCard(cycle: cycle, onTap: () {}),
+            const SizedBox(height: 16),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: _panelDecoration(),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'How many tickets?',
+                    style: TextStyle(fontWeight: FontWeight.w900),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      IconButton.outlined(
+                        onPressed: _quantity == 1 || _bought
+                            ? null
+                            : () => setState(() => _quantity--),
+                        icon: const Icon(Icons.remove_rounded),
+                      ),
+                      Expanded(
+                        child: Column(
+                          children: [
+                            Text(
+                              '$_quantity',
+                              style: const TextStyle(
+                                fontSize: 32,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                            Text(
+                              'Pay ${formatNaira(total)}',
+                              style: const TextStyle(
+                                color: PbcColors.green,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      IconButton.filled(
+                        onPressed: _bought
+                            ? null
+                            : () => setState(() => _quantity++),
+                        style: IconButton.styleFrom(
+                          backgroundColor: PbcColors.purple,
+                        ),
+                        icon: const Icon(Icons.add_rounded),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (_bought) ...[
+              const _TrustBanner(
+                icon: Icons.check_circle_outline_rounded,
+                title: 'Ticket bought',
+                body:
+                    'Ticket PBC-2412 is now in Tickets. We will tell you when winner is picked.',
+              ),
+              const SizedBox(height: 12),
+              const _TimelineRow(
+                title: 'Payment checked',
+                body: 'Wallet paid for this ticket.',
+                color: PbcColors.green,
+              ),
+              const _TimelineRow(
+                title: 'Ticket saved',
+                body: 'You can see it again anytime in Tickets.',
+                color: PbcColors.purple,
+              ),
+            ] else ...[
+              const _TransparencyChecklist(),
+              const SizedBox(height: 12),
+              const _TrustBanner(
+                icon: Icons.info_outline_rounded,
+                title: 'You may not win',
+                body:
+                    'Buy only what you can afford. Your ticket and result stay in the app.',
+              ),
+            ],
+            const SizedBox(height: 20),
+            _PrimaryFlowButton(
+              label: _bought ? 'Go to app' : 'Pay from wallet',
+              icon: _bought ? Icons.home_outlined : Icons.wallet_rounded,
+              onPressed: () {
+                if (_bought) {
+                  widget.onComplete();
+                  return;
+                }
+                setState(() => _bought = true);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StartFlowShell extends StatelessWidget {
+  const _StartFlowShell({
+    required this.title,
+    required this.subtitle,
+    required this.stepText,
+    required this.progress,
+    required this.child,
+  });
+
+  final String title;
+  final String subtitle;
+  final String stepText;
+  final double progress;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const _BrandMark(),
+              const SizedBox(height: 22),
+              Text(
+                stepText,
+                style: const TextStyle(
+                  color: PbcColors.purple,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 8),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(999),
+                child: LinearProgressIndicator(
+                  minHeight: 8,
+                  value: progress,
+                  backgroundColor: PbcColors.border,
+                  valueColor: const AlwaysStoppedAnimation(PbcColors.purple),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                title,
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: const TextStyle(color: PbcColors.muted, height: 1.35),
+              ),
+              const SizedBox(height: 20),
+              Expanded(child: child),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PrimaryFlowButton extends StatelessWidget {
+  const _PrimaryFlowButton({
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return FilledButton.icon(
+      style: FilledButton.styleFrom(
+        backgroundColor: PbcColors.orange,
+        foregroundColor: Colors.white,
+        minimumSize: const Size.fromHeight(54),
+      ),
+      onPressed: onPressed,
+      icon: Icon(icon),
+      label: Text(label),
+    );
+  }
+}
+
+class _BigFlowIcon extends StatelessWidget {
+  const _BigFlowIcon({required this.icon, this.color = PbcColors.purple});
+
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 88,
+      height: 88,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Icon(icon, color: color, size: 42),
+    );
+  }
+}
+
+class _ReadOnlyField extends StatelessWidget {
+  const _ReadOnlyField({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: _panelDecoration(),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(color: PbcColors.muted, fontSize: 12),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CodeBox extends StatelessWidget {
+  const _CodeBox({required this.value});
+
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        height: 62,
+        margin: const EdgeInsets.only(right: 10),
+        decoration: _panelDecoration(),
+        alignment: Alignment.center,
+        child: Text(
+          value,
+          style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
+        ),
+      ),
+    );
+  }
+}
+
+class _WalletBalancePanel extends StatelessWidget {
+  const _WalletBalancePanel({required this.balance, required this.note});
+
+  final int balance;
+  final String note;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: PbcColors.purple,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(note, style: const TextStyle(color: Colors.white70)),
+          const SizedBox(height: 6),
+          Text(
+            formatNaira(balance),
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 30,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
