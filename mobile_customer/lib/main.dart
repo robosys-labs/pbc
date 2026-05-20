@@ -201,13 +201,13 @@ class _AppShellState extends State<AppShell> {
             color: PbcColors.green,
           ),
           _TimelineRow(
-            title: 'Cycle 82% complete',
-            body: 'You will be notified the moment the draw closes.',
+            title: 'Almost done',
+            body: 'We will tell you when the winner is picked.',
             color: PbcColors.purple,
           ),
           _TimelineRow(
             title: 'Promo reminder',
-            body: 'Mattoris Supermarts merchant reward closes tonight.',
+            body: 'Mattoris Supermarts shop reward closes tonight.',
             color: PbcColors.orange,
           ),
         ],
@@ -219,7 +219,7 @@ class _AppShellState extends State<AppShell> {
     showModalBottomSheet<void>(
       context: context,
       builder: (context) => const _SimpleSheet(
-        title: 'Confidence settings',
+        title: 'Safety settings',
         icon: Icons.verified_user_outlined,
         children: [
           _SettingRow(
@@ -460,7 +460,7 @@ class HomePage extends StatelessWidget {
               child: _MetricTile(
                 label: 'Active tickets',
                 value: '14',
-                detail: '3 live cycles',
+                detail: '3 open chances',
                 icon: Icons.confirmation_number_rounded,
                 color: PbcColors.purple,
               ),
@@ -489,7 +489,7 @@ class HomePage extends StatelessWidget {
           const SizedBox(height: 12),
         ],
         const SizedBox(height: 8),
-        const _SectionHeader(title: 'Recent verified winners'),
+        const _SectionHeader(title: 'Recent winners'),
         const SizedBox(height: 10),
         for (final winner in SampleData.winners) WinnerTile(winner: winner),
       ],
@@ -519,14 +519,14 @@ class _ExplorePageState extends State<ExplorePage> {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
         Text(
-          'Explore cycles',
+          'Find chances',
           style: Theme.of(
             context,
           ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 6),
         const Text(
-          'Compare prize value, ticket cost, draw method, and progress before you enter.',
+          'See prize, price, and time left before you pay.',
           style: TextStyle(color: PbcColors.muted, height: 1.35),
         ),
         const SizedBox(height: 16),
@@ -537,7 +537,7 @@ class _ExplorePageState extends State<ExplorePage> {
             for (final option in const [
               'All',
               'Cash',
-              'Merchant',
+              'Shop',
               'Promo',
               'Nearby',
             ])
@@ -555,10 +555,10 @@ class _ExplorePageState extends State<ExplorePage> {
               ? EmptyStateCard(
                   key: const ValueKey('explore-empty'),
                   illustration: IllustrationAssets.emptyTickets,
-                  title: 'No nearby cycles yet',
+                  title: 'No nearby chances yet',
                   body:
-                      'When location-backed merchant campaigns launch around you, they will appear here with branch, reward, and rule details.',
-                  actionLabel: 'Show all cycles',
+                      'When a shop near you has a PayByChance offer, you will see it here.',
+                  actionLabel: 'Show all',
                   onAction: () => setState(() => _filter = 'All'),
                 )
               : Column(
@@ -597,14 +597,14 @@ class _ScanPageState extends State<ScanPage> {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
         Text(
-          'Scan merchant QR',
+          'Scan shop QR',
           style: Theme.of(
             context,
           ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800),
         ),
         const SizedBox(height: 6),
         const Text(
-          'Resolve a merchant QR and follow the full confidence path from scan to verified reward.',
+          'Scan a shop QR. We show the shop, prize, and price before you pay.',
           style: TextStyle(color: PbcColors.muted, height: 1.35),
         ),
         const SizedBox(height: 18),
@@ -626,7 +626,7 @@ class _ScanPageState extends State<ScanPage> {
                   illustration: IllustrationAssets.emptyNotifications,
                   title: 'Ready to scan',
                   body:
-                      'Point the camera at a PayByChance merchant QR. The app will verify the merchant and reward rules before payment.',
+                      'Point your camera at a PayByChance QR. We check the shop before you pay.',
                   actionLabel: 'Scan sample QR',
                   onAction: () => setState(() => _resolved = true),
                 ),
@@ -688,9 +688,7 @@ class _PulsingScanFrame extends StatelessWidget {
                     ? Icons.verified_rounded
                     : Icons.qr_code_scanner_rounded,
               ),
-              label: Text(
-                resolved ? 'Mattoris Supermarts verified' : 'Scan sample QR',
-              ),
+              label: Text(resolved ? 'Shop checked' : 'Scan sample QR'),
             ),
           ),
         ],
@@ -719,7 +717,9 @@ class _TicketsPageState extends State<TicketsPage> {
             )
             .toList(),
       'History' =>
-        SampleData.tickets.where((ticket) => ticket.status == 'Closed').toList(),
+        SampleData.tickets
+            .where((ticket) => ticket.status == 'Closed')
+            .toList(),
       _ => <Ticket>[],
     };
 
@@ -734,7 +734,7 @@ class _TicketsPageState extends State<TicketsPage> {
         ),
         const SizedBox(height: 6),
         const Text(
-          'Every entry keeps the order reference, payment status, draw status, and support trail visible.',
+          'See each ticket, payment, winner status, and help info.',
           style: TextStyle(color: PbcColors.muted, height: 1.35),
         ),
         const SizedBox(height: 16),
@@ -742,7 +742,7 @@ class _TicketsPageState extends State<TicketsPage> {
           segments: const [
             ButtonSegment(value: 'Active', label: Text('Active')),
             ButtonSegment(value: 'History', label: Text('History')),
-            ButtonSegment(value: 'Claims', label: Text('Claims')),
+            ButtonSegment(value: 'Claims', label: Text('Wins')),
           ],
           selected: {_segment},
           onSelectionChanged: (value) => setState(() => _segment = value.first),
@@ -758,10 +758,10 @@ class _TicketsPageState extends State<TicketsPage> {
               ? EmptyStateCard(
                   key: const ValueKey('tickets-empty'),
                   illustration: IllustrationAssets.emptyTickets,
-                  title: 'No claims need action',
+                  title: 'Nothing to do now',
                   body:
-                      'When a win needs claim documents, withdrawal review, or merchant redemption, it will appear here with exact next steps.',
-                  actionLabel: 'Review winner rules',
+                      'If you win and need to do anything, we will show the steps here.',
+                  actionLabel: 'How wins work',
                   onAction: _showWinnerRules,
                 )
               : Column(
@@ -782,25 +782,24 @@ class _TicketsPageState extends State<TicketsPage> {
     showModalBottomSheet<void>(
       context: context,
       builder: (context) => const _SimpleSheet(
-        title: 'Winner claim rules',
+        title: 'How wins work',
         icon: Icons.emoji_events_outlined,
         children: [
           _TimelineRow(
-            title: '1. Winner notification',
+            title: '1. We tell you',
             body:
-                'The app, SMS, and email show the winning cycle, amount, and ticket reference.',
+                'The app, SMS, and email show what you won and your ticket number.',
             color: PbcColors.orange,
           ),
           _TimelineRow(
-            title: '2. Claim window',
-            body:
-                'Rewards must be claimed within the published window and remain visible in Tickets.',
+            title: '2. Claim on time',
+            body: 'Some wins must be claimed before the time shown in the app.',
             color: PbcColors.purple,
           ),
           _TimelineRow(
-            title: '3. Wallet or merchant settlement',
+            title: '3. Get or spend it',
             body:
-                'Cash rewards move to wallet. Merchant rewards stay locked to the participating vendor.',
+                'Cash wins go to wallet. Shop wins can be spent at that shop.',
             color: PbcColors.green,
           ),
         ],
@@ -845,28 +844,27 @@ class WalletPage extends StatelessWidget {
                   Expanded(
                     child: _WalletAction(
                       icon: Icons.call_made_rounded,
-                      label: 'Withdraw',
+                      label: 'Cash out',
                       onTap: () => _showWalletSheet(
                         context,
-                        title: 'Withdraw funds',
+                        title: 'Cash out',
                         icon: Icons.call_made_rounded,
                         children: const [
                           _TimelineRow(
                             title: 'Choose bank account',
                             body:
-                                'Use a verified Nigerian bank account in your name.',
+                                'Use a Nigerian bank account that has your name.',
                             color: PbcColors.purple,
                           ),
                           _TimelineRow(
                             title: 'Confirm with PIN',
-                            body:
-                                'Transaction PIN protects every withdrawal request.',
+                            body: 'Use your PIN so only you can cash out.',
                             color: PbcColors.orange,
                           ),
                           _TimelineRow(
                             title: 'Track payout',
                             body:
-                                'Settlement reference stays in the wallet ledger.',
+                                'We show the payout number in your money history.',
                             color: PbcColors.green,
                           ),
                         ],
@@ -877,28 +875,26 @@ class WalletPage extends StatelessWidget {
                   Expanded(
                     child: _WalletAction(
                       icon: Icons.storefront_rounded,
-                      label: 'Spend at merchant',
+                      label: 'Spend at shop',
                       onTap: () => _showWalletSheet(
                         context,
-                        title: 'Spend merchant reward',
+                        title: 'Spend shop win',
                         icon: Icons.storefront_rounded,
                         children: const [
                           _TimelineRow(
-                            title: 'Select eligible merchant',
+                            title: 'Pick the shop',
                             body:
-                                'Merchant-locked wins show the branch and expiry window.',
+                                'Shop wins show where you can spend them and when they end.',
                             color: PbcColors.green,
                           ),
                           _TimelineRow(
-                            title: 'Scan merchant QR',
-                            body:
-                                'The app verifies the vendor before applying reward balance.',
+                            title: 'Scan shop QR',
+                            body: 'We check the shop before using your win.',
                             color: PbcColors.purple,
                           ),
                           _TimelineRow(
                             title: 'Receipt issued',
-                            body:
-                                'A redemption receipt remains in wallet history.',
+                            body: 'You get a receipt after you spend the win.',
                             color: PbcColors.orange,
                           ),
                         ],
@@ -913,45 +909,42 @@ class WalletPage extends StatelessWidget {
         const SizedBox(height: 16),
         const _TrustBanner(
           icon: Icons.receipt_long_outlined,
-          title: 'Audited ledger',
+          title: 'Money history',
           body:
-              'Credits, withdrawals, and merchant-locked rewards are stored as ledger entries, never silent balance edits.',
+              'Every win, spend, and cash out is shown. Your balance does not change in secret.',
         ),
         const SizedBox(height: 18),
-        const _SectionHeader(title: 'Wallet ledger'),
+        const _SectionHeader(title: 'Money history'),
         const SizedBox(height: 10),
         for (final entry in SampleData.walletEntries)
           WalletEntryTile(entry: entry),
         const SizedBox(height: 8),
-        const _SectionHeader(title: 'Withdrawal review'),
+        const _SectionHeader(title: 'Cash out checks'),
         const SizedBox(height: 10),
         EmptyStateCard(
           illustration: IllustrationAssets.emptyWallet,
-          title: 'No withdrawal blockers',
+          title: 'Cash out is clear',
           body:
-              'If a cash-out ever needs KYC, bank verification, or manual support, this area will show the exact requirement.',
-          actionLabel: 'View payout policy',
+              'If we need anything before you cash out, we will show it here.',
+          actionLabel: 'How cash out works',
           onAction: () => _showWalletSheet(
             context,
-            title: 'Payout policy',
+            title: 'How cash out works',
             icon: Icons.policy_outlined,
             children: const [
               _TimelineRow(
-                title: 'Verified account required',
-                body:
-                    'Withdrawals use account-name checks and may request identity review.',
+                title: 'Use your own account',
+                body: 'The bank name should match your PayByChance name.',
                 color: PbcColors.purple,
               ),
               _TimelineRow(
-                title: 'No silent deductions',
-                body:
-                    'Every wallet movement is recorded as an auditable ledger entry.',
+                title: 'No hidden changes',
+                body: 'Every money move shows in your history.',
                 color: PbcColors.green,
               ),
               _TimelineRow(
-                title: 'Support reference',
-                body:
-                    'Any failed payout creates a support reference for follow-up.',
+                title: 'Help is saved',
+                body: 'If cash out fails, we save a help number for you.',
                 color: PbcColors.orange,
               ),
             ],
@@ -1120,7 +1113,7 @@ class PurchaseSheet extends StatelessWidget {
                     contentPadding: EdgeInsets.zero,
                     controlAffinity: ListTileControlAffinity.leading,
                     title: const Text(
-                      'I am 18+ and understand that participation does not guarantee a win.',
+                      'I am 18+ and I know I may not win.',
                       style: TextStyle(fontWeight: FontWeight.w600),
                     ),
                   ),
@@ -1130,7 +1123,7 @@ class PurchaseSheet extends StatelessWidget {
                       icon: Icons.verified_rounded,
                       title: 'Order created',
                       body:
-                          'Reference $reference is awaiting Squad/Paystack verification. Tickets issue only after verified payment.',
+                          'Payment number $reference is being checked. Your ticket will show after payment is confirmed.',
                     ),
                     const SizedBox(height: 12),
                     const _PaymentVerificationTimeline(),
@@ -1302,7 +1295,7 @@ class TicketCard extends StatelessWidget {
             children: [
               _MiniFact(label: 'Tickets', value: '${ticket.quantity}'),
               _MiniFact(label: 'Paid', value: ticket.amount),
-              _MiniFact(label: 'Draw', value: ticket.drawStatus),
+              _MiniFact(label: 'Winner', value: ticket.drawStatus),
             ],
           ),
           const SizedBox(height: 14),
@@ -1502,9 +1495,9 @@ class _PaymentVerificationTimeline extends StatelessWidget {
       child: Column(
         children: [
           for (final item in const [
-            ('Order locked', 'Amount, quantity, and terms are frozen.'),
-            ('Gateway verifying', 'Squad/Paystack webhook confirms payment.'),
-            ('Tickets issue', 'Realtime event updates Tickets and inbox.'),
+            ('Order saved', 'Price and ticket number are saved.'),
+            ('Payment check', 'We check that the money went through.'),
+            ('Ticket ready', 'Your ticket shows in Tickets.'),
           ])
             _VerificationStep(title: item.$1, body: item.$2),
         ],
@@ -1579,7 +1572,7 @@ class _HeroPanel extends StatelessWidget {
         children: [
           Row(
             children: [
-              _StatusPill(label: 'Licensed platform', color: PbcColors.purple),
+              _StatusPill(label: 'Licensed', color: PbcColors.purple),
               const Spacer(),
               const Icon(Icons.verified_rounded, color: PbcColors.green),
             ],
@@ -1596,7 +1589,7 @@ class _HeroPanel extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'Turn everyday payments into transparent chances.',
+            'Pay small. See the rules. Follow your result.',
             style: Theme.of(context).textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.w900,
               height: 1.04,
@@ -1604,7 +1597,7 @@ class _HeroPanel extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           const Text(
-            'Browse cycles, scan merchant QR codes, track tickets, and verify every payment step before a draw closes.',
+            'Scan a shop QR, buy tickets, and see what happens next.',
             style: TextStyle(color: PbcColors.muted, height: 1.4),
           ),
           const SizedBox(height: 18),
@@ -1661,7 +1654,7 @@ class _ConfidenceStrip extends StatelessWidget {
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Every order shows gateway reference, draw status, and support trail.',
+              'Every order shows your payment number, ticket status, and help info.',
               style: TextStyle(fontWeight: FontWeight.w700, height: 1.3),
             ),
           ),
@@ -1700,7 +1693,7 @@ class _MerchantResolvedCard extends StatelessWidget {
                       style: TextStyle(fontWeight: FontWeight.w800),
                     ),
                     Text(
-                      'Merchant reward locked to this branch',
+                      'Shop win can be spent here',
                       style: TextStyle(color: PbcColors.muted, fontSize: 13),
                     ),
                   ],
@@ -1757,21 +1750,18 @@ class _ProcessStepper extends StatelessWidget {
       child: const Column(
         children: [
           _TimelineRow(
-            title: '1. QR resolved',
-            body:
-                'Merchant, branch, reward type, and terms are shown before payment.',
+            title: '1. Shop checked',
+            body: 'We show the shop, prize, and price before you pay.',
             color: PbcColors.green,
           ),
           _TimelineRow(
-            title: '2. Secure payment',
-            body:
-                'Squad primary and Paystack fallback verify payment before tickets issue.',
+            title: '2. Pay safely',
+            body: 'Your ticket shows only after your payment is checked.',
             color: PbcColors.orange,
           ),
           _TimelineRow(
-            title: '3. Track result',
-            body:
-                'Realtime updates show ticket issuance, draw closure, and winner outcome.',
+            title: '3. See result',
+            body: 'We show if the chance is still open, closed, or won.',
             color: PbcColors.purple,
           ),
         ],
@@ -1790,10 +1780,10 @@ class _TransparencyChecklist extends StatelessWidget {
       decoration: _panelDecoration(),
       child: const Column(
         children: [
-          _CheckRow(text: 'Licensed promotional chance platform'),
-          _CheckRow(text: 'Ticket issued only after verified payment'),
-          _CheckRow(text: 'Draw status and winner strategy visible'),
-          _CheckRow(text: 'Support reference kept with each order'),
+          _CheckRow(text: 'Licensed service'),
+          _CheckRow(text: 'Ticket shows after payment is checked'),
+          _CheckRow(text: 'Winner status is always shown'),
+          _CheckRow(text: 'Help number is saved with each order'),
         ],
       ),
     );
@@ -2491,11 +2481,10 @@ class WalletEntry {
 class SampleData {
   static const onboarding = [
     OnboardingPageData(
-      title: 'Know the rules before you pay.',
-      body:
-          'PayByChance shows ticket price, reward value, draw trigger, and eligibility before each entry.',
-      trustTitle: '18+ and regulated participation',
-      trustBody: 'Age, terms, and consent are part of onboarding before play.',
+      title: 'See what you pay for.',
+      body: 'We show the price, prize, and how it works before you pay.',
+      trustTitle: 'For age 18+',
+      trustBody: 'Read and accept the rules before you start.',
       icon: Icons.rule_rounded,
       trustIcon: Icons.verified_user_outlined,
       illustration: IllustrationAssets.onboardingRules,
@@ -2503,11 +2492,10 @@ class SampleData {
       iconColor: PbcColors.purple,
     ),
     OnboardingPageData(
-      title: 'Track money with a real receipt trail.',
-      body:
-          'Each order keeps gateway reference, payment status, ticket issuance, and support reference in one place.',
-      trustTitle: 'Payment safety first',
-      trustBody: 'Tickets issue after Squad or Paystack verification only.',
+      title: 'See your payment.',
+      body: 'After you pay, we show your receipt, ticket, and next step.',
+      trustTitle: 'Your money is checked',
+      trustBody: 'Your ticket shows after payment is confirmed.',
       icon: Icons.receipt_long_rounded,
       trustIcon: Icons.lock_outline_rounded,
       illustration: IllustrationAssets.onboardingPayment,
@@ -2515,12 +2503,10 @@ class SampleData {
       iconColor: PbcColors.green,
     ),
     OnboardingPageData(
-      title: 'Follow every live draw clearly.',
-      body:
-          'Realtime status keeps cycle progress, draw completion, and winner announcements visible.',
-      trustTitle: 'No silent outcomes',
-      trustBody:
-          'You see the journey from entry to result, even when you do not win.',
+      title: 'Know what is happening.',
+      body: 'See if your chance is open, closed, or has a winner.',
+      trustTitle: 'No hidden result',
+      trustBody: 'You see the result, even when you do not win.',
       icon: Icons.timeline_rounded,
       trustIcon: Icons.wifi_tethering_rounded,
       illustration: IllustrationAssets.onboardingLive,
@@ -2528,12 +2514,10 @@ class SampleData {
       iconColor: PbcColors.orange,
     ),
     OnboardingPageData(
-      title: 'Celebrate wins without losing credibility.',
-      body:
-          'Winner moments show masked identity, amount, cycle, timestamp, claim steps, and share controls.',
-      trustTitle: 'Transparent by design',
-      trustBody:
-          'The app is calm, verifiable, and confidence-first from start to finish.',
+      title: 'If you win, we guide you.',
+      body: 'We show what you won, where it came from, and how to use it.',
+      trustTitle: 'Easy next step',
+      trustBody: 'Cash wins go to wallet. Shop wins can be spent at the shop.',
       icon: Icons.emoji_events_rounded,
       trustIcon: Icons.shield_outlined,
       illustration: IllustrationAssets.onboardingWinner,
@@ -2546,27 +2530,25 @@ class SampleData {
     Cycle(
       title: 'Lagos Grocery Boost',
       owner: 'Mattoris Supermarts',
-      description:
-          'Merchant-locked reward for everyday store purchases at participating branches.',
+      description: 'Win shop credit for everyday store purchases.',
       prize: 'NGN 10,000',
       ticketPrice: 250,
       sold: 164,
       threshold: 200,
-      strategy: 'Automated draw triggers at 200 verified tickets.',
-      type: 'Merchant',
+      strategy: 'Winner is picked when 200 paid tickets are sold.',
+      type: 'Shop',
       icon: Icons.storefront_rounded,
       color: PbcColors.green,
     ),
     Cycle(
       title: 'Transfer Cash Friday',
       owner: 'PayByChance',
-      description:
-          'Cash reward credited to wallet after verified winner selection.',
+      description: 'Win cash that goes straight to your wallet.',
       prize: 'NGN 50,000',
       ticketPrice: 250,
       sold: 429,
       threshold: 600,
-      strategy: 'Winner selected randomly from verified paid entries.',
+      strategy: 'Winner is picked from paid tickets only.',
       type: 'Cash',
       icon: Icons.payments_rounded,
       color: PbcColors.purple,
@@ -2574,13 +2556,12 @@ class SampleData {
     Cycle(
       title: 'Weekend Promo Run',
       owner: 'PayByChance Campaigns',
-      description:
-          'Subsidized promotional cycle with visible completion and claim window.',
+      description: 'Weekend chance with clear price, prize, and end time.',
       prize: 'NGN 25,000',
       ticketPrice: 250,
       sold: 88,
       threshold: 120,
-      strategy: 'Promotional winner position disclosed where eligible.',
+      strategy: 'We show how the winner is picked before you pay.',
       type: 'Promo',
       icon: Icons.campaign_rounded,
       color: PbcColors.orange,
@@ -2611,7 +2592,7 @@ class SampleData {
       amount: 'NGN 1,000',
       drawStatus: '82%',
       timelineTitle: 'Tickets issued',
-      timelineBody: 'Payment verified by Squad. Awaiting draw threshold.',
+      timelineBody: 'Payment checked. Waiting for winner pick.',
       color: PbcColors.green,
     ),
     Ticket(
@@ -2620,10 +2601,9 @@ class SampleData {
       status: 'Pending',
       quantity: 2,
       amount: 'NGN 500',
-      drawStatus: 'Verify',
-      timelineTitle: 'Payment verification pending',
-      timelineBody:
-          'Order is protected from duplicate charges while webhook confirms.',
+      drawStatus: 'Check',
+      timelineTitle: 'Payment is being checked',
+      timelineBody: 'We will not charge twice while we check payment.',
       color: PbcColors.orange,
     ),
     Ticket(
@@ -2634,21 +2614,21 @@ class SampleData {
       amount: 'NGN 2,000',
       drawStatus: 'Closed',
       timelineTitle: 'Not selected',
-      timelineBody: 'Receipt and draw result remain available for review.',
+      timelineBody: 'Receipt and result stay here.',
       color: PbcColors.purple,
     ),
   ];
 
   static const walletEntries = [
     WalletEntry(
-      title: 'Cash win credited',
-      reference: 'PBC-2298-WIN - claim verified',
+      title: 'Cash win added',
+      reference: 'PBC-2298-WIN - win checked',
       amount: '+NGN 15,000',
       icon: Icons.add_card_rounded,
       color: PbcColors.green,
     ),
     WalletEntry(
-      title: 'Merchant reward locked',
+      title: 'Shop win saved',
       reference: 'Mattoris Supermarts Osapa - expires in 89 days',
       amount: '+NGN 10,000',
       icon: Icons.store_mall_directory_rounded,
@@ -2656,7 +2636,7 @@ class SampleData {
     ),
     WalletEntry(
       title: 'Ticket purchase',
-      reference: 'PBC-2408-SQD - verified payment',
+      reference: 'PBC-2408-SQD - payment checked',
       amount: '-NGN 1,000',
       icon: Icons.confirmation_number_rounded,
       color: PbcColors.orange,

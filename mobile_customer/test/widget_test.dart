@@ -2,12 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:paybychance_customer/main.dart';
 
 void main() {
-  testWidgets('PayByChance opens with confidence onboarding', (tester) async {
+  testWidgets('PayByChance opens with simple onboarding', (tester) async {
     await tester.pumpWidget(const PayByChanceApp());
 
     expect(find.text('PayByChance'), findsOneWidget);
-    expect(find.text('Know the rules before you pay.'), findsOneWidget);
-    expect(find.text('18+ and regulated participation'), findsOneWidget);
+    expect(find.text('See what you pay for.'), findsOneWidget);
+    expect(find.text('For age 18+'), findsOneWidget);
   });
 
   testWidgets('app can enter the main dashboard shell', (tester) async {
@@ -17,7 +17,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Turn everyday payments into transparent chances.'),
+      find.text('Pay small. See the rules. Follow your result.'),
       findsOneWidget,
     );
     expect(find.text('Home'), findsOneWidget);
