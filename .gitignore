@@ -1,0 +1,28 @@
+.playwright-mcp/
+
+# Dependency directories
+backend/vendor/
+backend/node_modules/
+realtime/node_modules/
+
+# Flutter and native build outputs
+mobile_customer/.dart_tool/
+mobile_customer/.flutter-plugins-dependencies
+mobile_customer/build/
+mobile_customer/coverage/
+mobile_customer/android/app/debug/
+mobile_customer/android/app/profile/
+mobile_customer/android/app/release/
+
+# Laravel runtime and local secrets
+backend/.env
+backend/storage/*.key
+backend/storage/logs/
+backend/bootstrap/cache/*.php
+
+# Local/editor files
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
