@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 void main() {
-  runApp(const PayByChanceDemoApp());
+  runApp(const PayByChanceApp());
 }
 
-class PayByChanceDemoApp extends StatelessWidget {
-  const PayByChanceDemoApp({super.key});
+class PayByChanceApp extends StatelessWidget {
+  const PayByChanceApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -53,19 +53,19 @@ class PayByChanceDemoApp extends StatelessWidget {
           ),
         ),
       ),
-      home: const DemoHost(),
+      home: const AppGate(),
     );
   }
 }
 
-class DemoHost extends StatefulWidget {
-  const DemoHost({super.key});
+class AppGate extends StatefulWidget {
+  const AppGate({super.key});
 
   @override
-  State<DemoHost> createState() => _DemoHostState();
+  State<AppGate> createState() => _AppGateState();
 }
 
-class _DemoHostState extends State<DemoHost> {
+class _AppGateState extends State<AppGate> {
   bool _hasCompletedOnboarding = false;
 
   @override
@@ -93,9 +93,13 @@ class _AppShellState extends State<AppShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      HomePage(onOpenCycle: _showPurchaseSheet),
+      HomePage(
+        onOpenCycle: _showPurchaseSheet,
+        onScan: () => _selectTab(2),
+        onExplore: () => _selectTab(1),
+      ),
       ExplorePage(onOpenCycle: _showPurchaseSheet),
-      const ScanPage(),
+      ScanPage(onOpenCycle: _showPurchaseSheet),
       const TicketsPage(),
       const WalletPage(),
     ];
@@ -169,13 +173,18 @@ class _AppShellState extends State<AppShell> {
     );
   }
 
+  void _selectTab(int index) {
+    setState(() => _selectedIndex = index);
+  }
+
   void _showPurchaseSheet(Cycle cycle) {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: Colors.transparent,
-      builder: (context) => PurchaseSheet(cycle: cycle),
+      builder: (context) =>
+          PurchaseSheet(cycle: cycle, onViewTickets: () => _selectTab(3)),
     );
   }
 
@@ -260,7 +269,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final item = MockData.onboarding[_page];
+    final item = SampleData.onboarding[_page];
 
     return Scaffold(
       body: SafeArea(
@@ -283,10 +292,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               Expanded(
                 child: PageView.builder(
                   controller: _controller,
-                  itemCount: MockData.onboarding.length,
+                  itemCount: SampleData.onboarding.length,
                   onPageChanged: (index) => setState(() => _page = index),
                   itemBuilder: (context, index) {
-                    final page = MockData.onboarding[index];
+                    final page = SampleData.onboarding[index];
                     return _OnboardingPage(item: page);
                   },
                 ),
@@ -302,7 +311,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   for (
                     var index = 0;
-                    index < MockData.onboarding.length;
+                    index < SampleData.onboarding.length;
                     index++
                   )
                     AnimatedContainer(
@@ -328,7 +337,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                     ),
                     onPressed: () {
-                      if (_page == MockData.onboarding.length - 1) {
+                      if (_page == SampleData.onboarding.length - 1) {
                         widget.onComplete();
                         return;
                       }
@@ -339,13 +348,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       );
                     },
                     icon: Icon(
-                      _page == MockData.onboarding.length - 1
+                      _page == SampleData.onboarding.length - 1
                           ? Icons.check_circle_outline_rounded
                           : Icons.arrow_forward_rounded,
                     ),
                     label: Text(
-                      _page == MockData.onboarding.length - 1
-                          ? 'Start demo'
+                      _page == SampleData.onboarding.length - 1
+                          ? 'Start'
                           : 'Next',
                     ),
                   ),
@@ -425,16 +434,23 @@ class _OnboardingPage extends StatelessWidget {
 }
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, required this.onOpenCycle});
+  const HomePage({
+    super.key,
+    required this.onOpenCycle,
+    required this.onScan,
+    required this.onExplore,
+  });
 
   final ValueChanged<Cycle> onOpenCycle;
+  final VoidCallback onScan;
+  final VoidCallback onExplore;
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
-        const _HeroPanel(),
+        _HeroPanel(onScan: onScan, onExplore: onExplore),
         const SizedBox(height: 16),
         const _ConfidenceStrip(),
         const SizedBox(height: 18),
@@ -462,16 +478,20 @@ class HomePage extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 22),
-        _SectionHeader(title: 'Live chances', action: 'See all', onTap: () {}),
+        _SectionHeader(
+          title: 'Live chances',
+          action: 'See all',
+          onTap: onExplore,
+        ),
         const SizedBox(height: 10),
-        for (final cycle in MockData.cycles.take(2)) ...[
+        for (final cycle in SampleData.cycles.take(2)) ...[
           CycleCard(cycle: cycle, onTap: () => onOpenCycle(cycle)),
           const SizedBox(height: 12),
         ],
         const SizedBox(height: 8),
         const _SectionHeader(title: 'Recent verified winners'),
         const SizedBox(height: 10),
-        for (final winner in MockData.winners) WinnerTile(winner: winner),
+        for (final winner in SampleData.winners) WinnerTile(winner: winner),
       ],
     );
   }
@@ -491,7 +511,7 @@ class _ExplorePageState extends State<ExplorePage> {
 
   @override
   Widget build(BuildContext context) {
-    final cycles = MockData.cycles
+    final cycles = SampleData.cycles
         .where((cycle) => _filter == 'All' || cycle.type == _filter)
         .toList();
 
@@ -532,13 +552,14 @@ class _ExplorePageState extends State<ExplorePage> {
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 240),
           child: cycles.isEmpty
-              ? const EmptyStateCard(
-                  key: ValueKey('explore-empty'),
+              ? EmptyStateCard(
+                  key: const ValueKey('explore-empty'),
                   illustration: IllustrationAssets.emptyTickets,
                   title: 'No nearby cycles yet',
                   body:
                       'When location-backed merchant campaigns launch around you, they will appear here with branch, reward, and rule details.',
-                  actionLabel: 'Keep browsing',
+                  actionLabel: 'Show all cycles',
+                  onAction: () => setState(() => _filter = 'All'),
                 )
               : Column(
                   key: ValueKey(_filter),
@@ -559,7 +580,9 @@ class _ExplorePageState extends State<ExplorePage> {
 }
 
 class ScanPage extends StatefulWidget {
-  const ScanPage({super.key});
+  const ScanPage({super.key, required this.onOpenCycle});
+
+  final ValueChanged<Cycle> onOpenCycle;
 
   @override
   State<ScanPage> createState() => _ScanPageState();
@@ -581,7 +604,7 @@ class _ScanPageState extends State<ScanPage> {
         ),
         const SizedBox(height: 6),
         const Text(
-          'Demo mode resolves a sample merchant QR and shows the full confidence path from scan to verified reward.',
+          'Resolve a merchant QR and follow the full confidence path from scan to verified reward.',
           style: TextStyle(color: PbcColors.muted, height: 1.35),
         ),
         const SizedBox(height: 18),
@@ -595,14 +618,16 @@ class _ScanPageState extends State<ScanPage> {
           switchInCurve: Curves.easeOutCubic,
           switchOutCurve: Curves.easeInCubic,
           child: _resolved
-              ? const _MerchantResolvedCard()
+              ? _MerchantResolvedCard(
+                  onContinue: () => widget.onOpenCycle(SampleData.cycles.first),
+                )
               : EmptyStateCard(
                   key: const ValueKey('scan-empty'),
                   illustration: IllustrationAssets.emptyNotifications,
                   title: 'Ready to scan',
                   body:
                       'Point the camera at a PayByChance merchant QR. The app will verify the merchant and reward rules before payment.',
-                  actionLabel: 'Simulate scan',
+                  actionLabel: 'Scan sample QR',
                   onAction: () => setState(() => _resolved = true),
                 ),
         ),
@@ -664,7 +689,7 @@ class _PulsingScanFrame extends StatelessWidget {
                     : Icons.qr_code_scanner_rounded,
               ),
               label: Text(
-                resolved ? 'Mattoris Supermarts verified' : 'Simulate scan',
+                resolved ? 'Mattoris Supermarts verified' : 'Scan sample QR',
               ),
             ),
           ),
@@ -688,13 +713,13 @@ class _TicketsPageState extends State<TicketsPage> {
   Widget build(BuildContext context) {
     final tickets = switch (_segment) {
       'Active' =>
-        MockData.tickets
+        SampleData.tickets
             .where(
               (ticket) => ticket.status == 'Live' || ticket.status == 'Pending',
             )
             .toList(),
       'History' =>
-        MockData.tickets.where((ticket) => ticket.status == 'Closed').toList(),
+        SampleData.tickets.where((ticket) => ticket.status == 'Closed').toList(),
       _ => <Ticket>[],
     };
 
@@ -730,13 +755,14 @@ class _TicketsPageState extends State<TicketsPage> {
         AnimatedSwitcher(
           duration: const Duration(milliseconds: 240),
           child: tickets.isEmpty
-              ? const EmptyStateCard(
-                  key: ValueKey('tickets-empty'),
+              ? EmptyStateCard(
+                  key: const ValueKey('tickets-empty'),
                   illustration: IllustrationAssets.emptyTickets,
                   title: 'No claims need action',
                   body:
                       'When a win needs claim documents, withdrawal review, or merchant redemption, it will appear here with exact next steps.',
                   actionLabel: 'Review winner rules',
+                  onAction: _showWinnerRules,
                 )
               : Column(
                   key: ValueKey(_segment),
@@ -749,6 +775,36 @@ class _TicketsPageState extends State<TicketsPage> {
                 ),
         ),
       ],
+    );
+  }
+
+  void _showWinnerRules() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) => const _SimpleSheet(
+        title: 'Winner claim rules',
+        icon: Icons.emoji_events_outlined,
+        children: [
+          _TimelineRow(
+            title: '1. Winner notification',
+            body:
+                'The app, SMS, and email show the winning cycle, amount, and ticket reference.',
+            color: PbcColors.orange,
+          ),
+          _TimelineRow(
+            title: '2. Claim window',
+            body:
+                'Rewards must be claimed within the published window and remain visible in Tickets.',
+            color: PbcColors.purple,
+          ),
+          _TimelineRow(
+            title: '3. Wallet or merchant settlement',
+            body:
+                'Cash rewards move to wallet. Merchant rewards stay locked to the participating vendor.',
+            color: PbcColors.green,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -767,12 +823,15 @@ class WalletPage extends StatelessWidget {
             color: PbcColors.purple,
             borderRadius: BorderRadius.circular(28),
           ),
-          child: const Column(
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Available wallet', style: TextStyle(color: Colors.white70)),
-              SizedBox(height: 8),
-              Text(
+              const Text(
+                'Available wallet',
+                style: TextStyle(color: Colors.white70),
+              ),
+              const SizedBox(height: 8),
+              const Text(
                 'NGN 18,400.00',
                 style: TextStyle(
                   color: Colors.white,
@@ -780,20 +839,70 @@ class WalletPage extends StatelessWidget {
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              SizedBox(height: 14),
+              const SizedBox(height: 14),
               Row(
                 children: [
                   Expanded(
                     child: _WalletAction(
                       icon: Icons.call_made_rounded,
                       label: 'Withdraw',
+                      onTap: () => _showWalletSheet(
+                        context,
+                        title: 'Withdraw funds',
+                        icon: Icons.call_made_rounded,
+                        children: const [
+                          _TimelineRow(
+                            title: 'Choose bank account',
+                            body:
+                                'Use a verified Nigerian bank account in your name.',
+                            color: PbcColors.purple,
+                          ),
+                          _TimelineRow(
+                            title: 'Confirm with PIN',
+                            body:
+                                'Transaction PIN protects every withdrawal request.',
+                            color: PbcColors.orange,
+                          ),
+                          _TimelineRow(
+                            title: 'Track payout',
+                            body:
+                                'Settlement reference stays in the wallet ledger.',
+                            color: PbcColors.green,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  SizedBox(width: 10),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: _WalletAction(
                       icon: Icons.storefront_rounded,
                       label: 'Spend at merchant',
+                      onTap: () => _showWalletSheet(
+                        context,
+                        title: 'Spend merchant reward',
+                        icon: Icons.storefront_rounded,
+                        children: const [
+                          _TimelineRow(
+                            title: 'Select eligible merchant',
+                            body:
+                                'Merchant-locked wins show the branch and expiry window.',
+                            color: PbcColors.green,
+                          ),
+                          _TimelineRow(
+                            title: 'Scan merchant QR',
+                            body:
+                                'The app verifies the vendor before applying reward balance.',
+                            color: PbcColors.purple,
+                          ),
+                          _TimelineRow(
+                            title: 'Receipt issued',
+                            body:
+                                'A redemption receipt remains in wallet history.',
+                            color: PbcColors.orange,
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ],
@@ -811,27 +920,70 @@ class WalletPage extends StatelessWidget {
         const SizedBox(height: 18),
         const _SectionHeader(title: 'Wallet ledger'),
         const SizedBox(height: 10),
-        for (final entry in MockData.walletEntries)
+        for (final entry in SampleData.walletEntries)
           WalletEntryTile(entry: entry),
         const SizedBox(height: 8),
         const _SectionHeader(title: 'Withdrawal review'),
         const SizedBox(height: 10),
-        const EmptyStateCard(
+        EmptyStateCard(
           illustration: IllustrationAssets.emptyWallet,
           title: 'No withdrawal blockers',
           body:
               'If a cash-out ever needs KYC, bank verification, or manual support, this area will show the exact requirement.',
           actionLabel: 'View payout policy',
+          onAction: () => _showWalletSheet(
+            context,
+            title: 'Payout policy',
+            icon: Icons.policy_outlined,
+            children: const [
+              _TimelineRow(
+                title: 'Verified account required',
+                body:
+                    'Withdrawals use account-name checks and may request identity review.',
+                color: PbcColors.purple,
+              ),
+              _TimelineRow(
+                title: 'No silent deductions',
+                body:
+                    'Every wallet movement is recorded as an auditable ledger entry.',
+                color: PbcColors.green,
+              ),
+              _TimelineRow(
+                title: 'Support reference',
+                body:
+                    'Any failed payout creates a support reference for follow-up.',
+                color: PbcColors.orange,
+              ),
+            ],
+          ),
         ),
       ],
+    );
+  }
+
+  static void _showWalletSheet(
+    BuildContext context, {
+    required String title,
+    required IconData icon,
+    required List<Widget> children,
+  }) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) =>
+          _SimpleSheet(title: title, icon: icon, children: children),
     );
   }
 }
 
 class PurchaseSheet extends StatelessWidget {
-  const PurchaseSheet({super.key, required this.cycle});
+  const PurchaseSheet({
+    super.key,
+    required this.cycle,
+    required this.onViewTickets,
+  });
 
   final Cycle cycle;
+  final VoidCallback onViewTickets;
 
   @override
   Widget build(BuildContext context) {
@@ -976,7 +1128,7 @@ class PurchaseSheet extends StatelessWidget {
                     const SizedBox(height: 12),
                     _TrustBanner(
                       icon: Icons.verified_rounded,
-                      title: 'Mock order created',
+                      title: 'Order created',
                       body:
                           'Reference $reference is awaiting Squad/Paystack verification. Tickets issue only after verified payment.',
                     ),
@@ -996,17 +1148,27 @@ class PurchaseSheet extends StatelessWidget {
                     ),
                     onPressed: termsAccepted
                         ? () {
-                            setState(() {
-                              reference =
-                                  'PBC-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
-                            });
+                            if (reference == null) {
+                              setState(() {
+                                reference =
+                                    'PBC-${DateTime.now().millisecondsSinceEpoch.toString().substring(7)}';
+                              });
+                              return;
+                            }
+
+                            Navigator.of(context).pop();
+                            onViewTickets();
                           }
                         : null,
-                    icon: const Icon(Icons.lock_outline_rounded),
+                    icon: Icon(
+                      reference == null
+                          ? Icons.lock_outline_rounded
+                          : Icons.confirmation_number_rounded,
+                    ),
                     label: Text(
                       reference == null
-                          ? 'Create secure mock order'
-                          : 'Refresh payment status',
+                          ? 'Create secure order'
+                          : 'View tickets',
                     ),
                   ),
                 ],
@@ -1399,7 +1561,10 @@ class _VerificationStep extends StatelessWidget {
 }
 
 class _HeroPanel extends StatelessWidget {
-  const _HeroPanel();
+  const _HeroPanel({required this.onScan, required this.onExplore});
+
+  final VoidCallback onScan;
+  final VoidCallback onExplore;
 
   @override
   Widget build(BuildContext context) {
@@ -1414,7 +1579,7 @@ class _HeroPanel extends StatelessWidget {
         children: [
           Row(
             children: [
-              _StatusPill(label: 'Licensed demo', color: PbcColors.purple),
+              _StatusPill(label: 'Licensed platform', color: PbcColors.purple),
               const Spacer(),
               const Icon(Icons.verified_rounded, color: PbcColors.green),
             ],
@@ -1452,7 +1617,7 @@ class _HeroPanel extends StatelessWidget {
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  onPressed: () {},
+                  onPressed: onScan,
                   icon: const Icon(Icons.qr_code_scanner_rounded),
                   label: const Text('Scan QR'),
                 ),
@@ -1465,7 +1630,7 @@ class _HeroPanel extends StatelessWidget {
                     side: const BorderSide(color: PbcColors.purple),
                     padding: const EdgeInsets.symmetric(vertical: 14),
                   ),
-                  onPressed: () {},
+                  onPressed: onExplore,
                   icon: const Icon(Icons.search_rounded),
                   label: const Text('Explore'),
                 ),
@@ -1496,7 +1661,7 @@ class _ConfidenceStrip extends StatelessWidget {
           SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Every mock order shows gateway reference, draw status, and support trail.',
+              'Every order shows gateway reference, draw status, and support trail.',
               style: TextStyle(fontWeight: FontWeight.w700, height: 1.3),
             ),
           ),
@@ -1507,7 +1672,9 @@ class _ConfidenceStrip extends StatelessWidget {
 }
 
 class _MerchantResolvedCard extends StatelessWidget {
-  const _MerchantResolvedCard();
+  const _MerchantResolvedCard({required this.onContinue});
+
+  final VoidCallback onContinue;
 
   @override
   Widget build(BuildContext context) {
@@ -1569,15 +1736,7 @@ class _MerchantResolvedCard extends StatelessWidget {
               foregroundColor: Colors.white,
               minimumSize: const Size.fromHeight(48),
             ),
-            onPressed: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'In production this opens the same secure order sheet used by cycle details.',
-                  ),
-                ),
-              );
-            },
+            onPressed: onContinue,
             icon: const Icon(Icons.lock_outline_rounded),
             label: const Text('Continue to secure order'),
           ),
@@ -1736,35 +1895,44 @@ class _ProgressBlock extends StatelessWidget {
 }
 
 class _WalletAction extends StatelessWidget {
-  const _WalletAction({required this.icon, required this.label});
+  const _WalletAction({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
 
   final IconData icon;
   final String label;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.14),
+    return Material(
+      color: Colors.white.withValues(alpha: 0.14),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
         borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: Colors.white, size: 18),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              label,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.w700,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: Colors.white, size: 18),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  label,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -2320,7 +2488,7 @@ class WalletEntry {
   final Color color;
 }
 
-class MockData {
+class SampleData {
   static const onboarding = [
     OnboardingPageData(
       title: 'Know the rules before you pay.',

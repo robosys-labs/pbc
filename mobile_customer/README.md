@@ -1,4 +1,4 @@
-# mobile_customer
+# PayByChance Customer App
 
 A new Flutter project.
 

@@ -1,4 +1,4 @@
-package com.example.mobile_customer
+package com.paybychance.customer
 
 import io.flutter.embedding.android.FlutterActivity
 
