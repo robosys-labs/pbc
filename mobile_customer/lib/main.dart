@@ -1895,8 +1895,8 @@ class _ExplorePageState extends State<ExplorePage> {
             color: PbcColors.orange,
           ),
           _TimelineRow(
-            title: '4. Winner proof',
-            body: 'How will I know the pick was fair?',
+            title: '4. Wheel',
+            body: 'Watch the lucky number stop.',
             color: PbcColors.teal,
           ),
         ],
@@ -1994,8 +1994,8 @@ class _DecisionGuideStrip extends StatelessWidget {
               SizedBox(width: 8),
               Expanded(
                 child: _SmallDecisionTile(
-                  label: 'Proof',
-                  value: 'Fair pick',
+                  label: 'Wheel',
+                  value: 'Lucky stop',
                   color: PbcColors.teal,
                 ),
               ),
@@ -2698,7 +2698,7 @@ class PurchaseSheet extends StatelessWidget {
                   const SizedBox(height: 16),
                   _ProgressBlock(cycle: cycle),
                   const SizedBox(height: 12),
-                  DrawProofPreview(cycle: cycle),
+                  LuckyWheelPreview(cycle: cycle),
                   const SizedBox(height: 16),
                   Container(
                     padding: const EdgeInsets.all(16),
@@ -2885,7 +2885,7 @@ class CycleCard extends StatelessWidget {
             const SizedBox(height: 14),
             _ProgressBlock(cycle: cycle),
             const SizedBox(height: 12),
-            _DrawProofMini(cycle: cycle),
+            _WheelMini(cycle: cycle),
           ],
         ),
       ),
@@ -2893,8 +2893,8 @@ class CycleCard extends StatelessWidget {
   }
 }
 
-class _DrawProofMini extends StatelessWidget {
-  const _DrawProofMini({required this.cycle});
+class _WheelMini extends StatelessWidget {
+  const _WheelMini({required this.cycle});
 
   final Cycle cycle;
 
@@ -2908,11 +2908,11 @@ class _DrawProofMini extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.verified_user_rounded, color: PbcColors.teal),
+          const Icon(Icons.casino_rounded, color: PbcColors.teal),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              'Fair draw proof: ${cycle.drawId}',
+              'Lucky wheel: ${cycle.wheelTurns} turns, stop #${cycle.winningNumber}',
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: PbcColors.teal,
@@ -2926,8 +2926,8 @@ class _DrawProofMini extends StatelessWidget {
   }
 }
 
-class DrawProofPreview extends StatelessWidget {
-  const DrawProofPreview({super.key, required this.cycle});
+class LuckyWheelPreview extends StatelessWidget {
+  const LuckyWheelPreview({super.key, required this.cycle});
 
   final Cycle cycle;
 
@@ -2945,28 +2945,58 @@ class DrawProofPreview extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(Icons.verified_user_rounded, color: PbcColors.teal),
+              const Icon(Icons.casino_rounded, color: PbcColors.teal),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
-                  'How the winner is proven',
+                  'Lucky wheel',
                   style: TextStyle(
                     color: PbcColors.teal,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
               ),
-              _StatusPill(label: cycle.drawId, color: PbcColors.teal),
+              _StatusPill(
+                label: '${cycle.wheelTurns} turns',
+                color: PbcColors.teal,
+              ),
             ],
           ),
-          const SizedBox(height: 12),
-          _ProofLine(label: 'Locked before draw', value: cycle.seedHash),
-          _ProofLine(label: 'Paid ticket list', value: cycle.ticketListHash),
-          _ProofLine(label: 'Public random number', value: cycle.publicRandom),
-          const SizedBox(height: 8),
-          const Text(
-            'After the draw, the hidden seed is shown so anyone can check the selected position.',
-            style: TextStyle(color: PbcColors.muted, height: 1.35),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              LuckyWheel(
+                ticketCount: cycle.threshold,
+                stopNumber: cycle.winningNumber,
+                turns: cycle.wheelTurns,
+                size: 118,
+                spinKey: cycle.title.hashCode,
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  children: [
+                    _WheelStat(
+                      label: 'Tickets',
+                      value: '${cycle.threshold}',
+                      color: PbcColors.purple,
+                    ),
+                    const SizedBox(height: 8),
+                    _WheelStat(
+                      label: 'Speed',
+                      value: cycle.wheelSpeed,
+                      color: PbcColors.orange,
+                    ),
+                    const SizedBox(height: 8),
+                    _WheelStat(
+                      label: 'Stops',
+                      value: '#${cycle.winningNumber}',
+                      color: PbcColors.green,
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -2974,36 +3004,217 @@ class DrawProofPreview extends StatelessWidget {
   }
 }
 
-class _ProofLine extends StatelessWidget {
-  const _ProofLine({required this.label, required this.value});
+class _WheelStat extends StatelessWidget {
+  const _WheelStat({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   final String label;
   final String value;
+  final Color color;
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Row(
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: 124,
-            child: Text(
-              label,
-              style: const TextStyle(color: PbcColors.muted, fontSize: 12),
+          Text(
+            label,
+            style: const TextStyle(color: PbcColors.muted, fontSize: 11),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: color, fontWeight: FontWeight.w900),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class LuckyWheel extends StatefulWidget {
+  const LuckyWheel({
+    super.key,
+    required this.ticketCount,
+    required this.stopNumber,
+    required this.turns,
+    required this.size,
+    required this.spinKey,
+  });
+
+  final int ticketCount;
+  final int stopNumber;
+  final double turns;
+  final double size;
+  final int spinKey;
+
+  @override
+  State<LuckyWheel> createState() => _LuckyWheelState();
+}
+
+class _LuckyWheelState extends State<LuckyWheel>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1450),
+    )..forward();
+  }
+
+  @override
+  void didUpdateWidget(covariant LuckyWheel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.spinKey != widget.spinKey ||
+        oldWidget.turns != widget.turns ||
+        oldWidget.stopNumber != widget.stopNumber) {
+      _controller.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    const segmentCount = 12;
+    final bucket = ((widget.stopNumber - 1) % segmentCount).clamp(
+      0,
+      segmentCount - 1,
+    );
+    final stopAngle = -(bucket / segmentCount) * math.pi * 2;
+
+    return SizedBox(
+      width: widget.size,
+      height: widget.size,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          AnimatedBuilder(
+            animation: _controller,
+            builder: (context, child) {
+              final curved = Curves.easeOutCubic.transform(_controller.value);
+              final rotation =
+                  (widget.turns * math.pi * 2 * curved) + (stopAngle * curved);
+              return Transform.rotate(angle: rotation, child: child);
+            },
+            child: CustomPaint(
+              size: Size.square(widget.size),
+              painter: _LuckyWheelPainter(stopNumber: widget.stopNumber),
             ),
           ),
-          Expanded(
+          Positioned(
+            top: 0,
+            child: CustomPaint(
+              size: const Size(22, 18),
+              painter: _WheelPointerPainter(),
+            ),
+          ),
+          Container(
+            width: widget.size * 0.36,
+            height: widget.size * 0.36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: PbcColors.border),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.08),
+                  blurRadius: 12,
+                ),
+              ],
+            ),
             child: Text(
-              value,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontWeight: FontWeight.w900),
+              '#${widget.stopNumber}',
+              style: TextStyle(
+                color: PbcColors.ink,
+                fontWeight: FontWeight.w900,
+                fontSize: widget.size < 130 ? 14 : 18,
+              ),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+class _LuckyWheelPainter extends CustomPainter {
+  const _LuckyWheelPainter({required this.stopNumber});
+
+  final int stopNumber;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide / 2;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+    const segmentCount = 12;
+    final colors = [
+      PbcColors.purple,
+      PbcColors.orange,
+      PbcColors.green,
+      PbcColors.teal,
+      const Color(0xFF9B5DE5),
+      const Color(0xFFFFB703),
+    ];
+
+    for (var index = 0; index < segmentCount; index++) {
+      final paint = Paint()
+        ..style = PaintingStyle.fill
+        ..color = colors[index % colors.length].withValues(alpha: 0.9);
+      final start = -math.pi / 2 + (index * math.pi * 2 / segmentCount);
+      final sweep = math.pi * 2 / segmentCount;
+      canvas.drawArc(rect, start, sweep, true, paint);
+    }
+
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..color = Colors.white,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _LuckyWheelPainter oldDelegate) {
+    return oldDelegate.stopNumber != stopNumber;
+  }
+}
+
+class _WheelPointerPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(size.width / 2, size.height)
+      ..lineTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..close();
+    canvas.drawPath(path, Paint()..color = PbcColors.ink);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _CyclePrimaryMetrics extends StatelessWidget {
@@ -3231,7 +3442,7 @@ class _WinClaimSheetState extends State<WinClaimSheet> {
   @override
   Widget build(BuildContext context) {
     final ticket = widget.ticket;
-    final steps = ['Proof', 'Claim', 'Use', 'Receipt'];
+    final steps = ['Wheel', 'Claim', 'Use', 'Receipt'];
 
     return Container(
       decoration: const BoxDecoration(
@@ -3262,7 +3473,7 @@ class _WinClaimSheetState extends State<WinClaimSheet> {
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 260),
                           child: switch (_step) {
-                            0 => _WinProofStep(ticket: ticket),
+                            0 => _WinWheelStep(ticket: ticket),
                             1 => _WinClaimStep(ticket: ticket),
                             2 => _WinUseStep(ticket: ticket),
                             _ => _WinReceiptStep(ticket: ticket),
@@ -3466,130 +3677,109 @@ class _ClaimStepTabs extends StatelessWidget {
   }
 }
 
-class _WinProofStep extends StatelessWidget {
-  const _WinProofStep({required this.ticket});
+class _WinWheelStep extends StatefulWidget {
+  const _WinWheelStep({required this.ticket});
 
   final Ticket ticket;
 
   @override
+  State<_WinWheelStep> createState() => _WinWheelStepState();
+}
+
+class _WinWheelStepState extends State<_WinWheelStep> {
+  int _spin = 0;
+
+  static const _turns = [7.4, 8.1, 6.6, 9.2];
+  static const _stops = [164, 73, 119, 28];
+  static const _speeds = ['Fast', 'Faster', 'Steady', 'Very fast'];
+
+  @override
   Widget build(BuildContext context) {
+    final index = _spin % _turns.length;
+    final turns = _spin == 0
+        ? widget.ticket.wheelTurns ?? _turns[index]
+        : _turns[index];
+    final stopNumber = _spin == 0
+        ? widget.ticket.winningNumber ?? _stops[index]
+        : _stops[index];
+    final speed = _spin == 0
+        ? widget.ticket.wheelSpeed ?? _speeds[index]
+        : _speeds[index];
+
     return Column(
-      key: const ValueKey('proof-step'),
+      key: const ValueKey('wheel-step'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Proof the pick was fair',
+          'Watch the wheel',
           style: Theme.of(
             context,
           ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
         ),
         const SizedBox(height: 8),
         const Text(
-          'The draw uses a locked seed plus a public random number. After the draw, the hidden seed is revealed so anyone can check the result.',
+          'Watch it spin. Speed and turns are shown.',
           style: TextStyle(color: PbcColors.muted, height: 1.35),
         ),
         const SizedBox(height: 14),
-        _ProofAuditCard(ticket: ticket),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: _panelDecoration(),
+          child: Column(
+            children: [
+              LuckyWheel(
+                ticketCount: 200,
+                stopNumber: stopNumber,
+                turns: turns,
+                size: 210,
+                spinKey: _spin,
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: _WheelStat(
+                      label: 'Tickets',
+                      value: '200',
+                      color: PbcColors.purple,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _WheelStat(
+                      label: 'Turns',
+                      value: turns.toStringAsFixed(1),
+                      color: PbcColors.orange,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: _WheelStat(
+                      label: 'Stops',
+                      value: '#$stopNumber',
+                      color: PbcColors.green,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  _StatusPill(label: speed, color: PbcColors.teal),
+                  const SizedBox(width: 8),
+                  const _StatusPill(label: '1 ticket', color: PbcColors.orange),
+                  const Spacer(),
+                  TextButton.icon(
+                    onPressed: () => setState(() => _spin++),
+                    icon: const Icon(Icons.refresh_rounded),
+                    label: const Text('Spin again'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
       ],
-    );
-  }
-}
-
-class _ProofAuditCard extends StatelessWidget {
-  const _ProofAuditCard({required this.ticket});
-
-  final Ticket ticket;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: _panelDecoration(),
-      child: Column(
-        children: [
-          _ProofRow(
-            icon: Icons.lock_rounded,
-            title: 'Locked before draw',
-            value: ticket.seedHash ?? 'SHA256: 7FD9...A12C',
-            color: PbcColors.purple,
-          ),
-          _ProofRow(
-            icon: Icons.list_alt_rounded,
-            title: 'Paid tickets counted',
-            value: ticket.ticketListHash ?? 'List hash: 91E4...72B0',
-            color: PbcColors.green,
-          ),
-          _ProofRow(
-            icon: Icons.public_rounded,
-            title: 'Public random added',
-            value: ticket.publicRandom ?? 'Beacon: 554291',
-            color: PbcColors.orange,
-          ),
-          _ProofRow(
-            icon: Icons.confirmation_number_rounded,
-            title: 'Winning position',
-            value: ticket.winningPosition ?? '164 of 200',
-            color: PbcColors.teal,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ProofRow extends StatelessWidget {
-  const _ProofRow({
-    required this.icon,
-    required this.title,
-    required this.value,
-    required this.color,
-  });
-
-  final IconData icon;
-  final String title;
-  final String value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 34,
-            height: 34,
-            decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Icon(icon, color: color, size: 18),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(fontWeight: FontWeight.w900),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value,
-                  style: const TextStyle(color: PbcColors.muted, fontSize: 12),
-                ),
-              ],
-            ),
-          ),
-          const Icon(
-            Icons.content_copy_rounded,
-            color: PbcColors.muted,
-            size: 18,
-          ),
-        ],
-      ),
     );
   }
 }
@@ -5008,10 +5198,9 @@ class Cycle {
     required this.distanceKm,
     required this.merchantAddress,
     required this.rewardUse,
-    required this.drawId,
-    required this.seedHash,
-    required this.ticketListHash,
-    required this.publicRandom,
+    required this.wheelTurns,
+    required this.wheelSpeed,
+    required this.winningNumber,
     required this.sold,
     required this.threshold,
     required this.strategy,
@@ -5030,10 +5219,9 @@ class Cycle {
   final double distanceKm;
   final String merchantAddress;
   final String rewardUse;
-  final String drawId;
-  final String seedHash;
-  final String ticketListHash;
-  final String publicRandom;
+  final double wheelTurns;
+  final String wheelSpeed;
+  final int winningNumber;
   final int sold;
   final int threshold;
   final String strategy;
@@ -5070,10 +5258,9 @@ class Ticket {
     this.merchantAddress,
     this.claimDeadline,
     this.claimCode,
-    this.seedHash,
-    this.ticketListHash,
-    this.publicRandom,
-    this.winningPosition,
+    this.wheelTurns,
+    this.wheelSpeed,
+    this.winningNumber,
   });
 
   final String cycle;
@@ -5090,10 +5277,9 @@ class Ticket {
   final String? merchantAddress;
   final String? claimDeadline;
   final String? claimCode;
-  final String? seedHash;
-  final String? ticketListHash;
-  final String? publicRandom;
-  final String? winningPosition;
+  final double? wheelTurns;
+  final String? wheelSpeed;
+  final int? winningNumber;
 }
 
 class Winner {
@@ -5220,10 +5406,9 @@ class SampleData {
       distanceKm: 1.8,
       merchantAddress: 'Plot 7, Admiralty Way, Lekki Phase 1, Lagos',
       rewardUse: 'Spend shop credit at this branch',
-      drawId: 'DRAW-2408',
-      seedHash: 'SHA256 7FD9...A12C',
-      ticketListHash: 'LIST 91E4...72B0',
-      publicRandom: 'BEACON 554291',
+      wheelTurns: 7.4,
+      wheelSpeed: 'Fast',
+      winningNumber: 164,
       sold: 164,
       threshold: 200,
       strategy: 'Winner is picked when 200 paid tickets are sold.',
@@ -5242,10 +5427,9 @@ class SampleData {
       distanceKm: 0.0,
       merchantAddress: 'Cash reward - paid to PayByChance wallet',
       rewardUse: 'Cash can be cashed out or spent',
-      drawId: 'DRAW-2392',
-      seedHash: 'SHA256 48AF...90DE',
-      ticketListHash: 'LIST 11C8...48EA',
-      publicRandom: 'BEACON 772104',
+      wheelTurns: 8.1,
+      wheelSpeed: 'Faster',
+      winningNumber: 429,
       sold: 429,
       threshold: 600,
       strategy: 'Winner is picked from paid tickets only.',
@@ -5264,10 +5448,9 @@ class SampleData {
       distanceKm: 4.2,
       merchantAddress: '7B Moshood Olugbani Street, Victoria Island, Lagos',
       rewardUse: 'Promo reward goes to wallet after claim',
-      drawId: 'DRAW-2317',
-      seedHash: 'SHA256 89BC...51AF',
-      ticketListHash: 'LIST C448...0DD2',
-      publicRandom: 'BEACON 118920',
+      wheelTurns: 6.6,
+      wheelSpeed: 'Steady',
+      winningNumber: 88,
       sold: 88,
       threshold: 120,
       strategy: 'We show how the winner is picked before you pay.',
@@ -5337,17 +5520,16 @@ class SampleData {
     amount: 'NGN 1,000',
     drawStatus: 'Won',
     timelineTitle: 'You won',
-    timelineBody: 'Your shop credit is ready. Proof and use steps are below.',
+    timelineBody: 'Your shop credit is ready.',
     color: PbcColors.green,
     prize: 'NGN 10,000',
     merchantName: 'Mattoris Supermarts Osapa',
     merchantAddress: 'Plot 7, Admiralty Way, Lekki Phase 1, Lagos',
     claimDeadline: '26 May, 6:00 PM',
     claimCode: 'PBC-WIN-4810',
-    seedHash: 'SHA256 7FD9...A12C',
-    ticketListHash: 'LIST 91E4...72B0',
-    publicRandom: 'BEACON 554291',
-    winningPosition: '164 of 200',
+    wheelTurns: 7.4,
+    wheelSpeed: 'Fast',
+    winningNumber: 164,
   );
 
   static const walletEntries = [
@@ -5378,8 +5560,7 @@ class SampleData {
     NotificationItem(
       category: 'Wins',
       title: 'You won Lagos Grocery Boost',
-      body:
-          'NGN 10,000 shop credit is ready. Check proof, claim code, and merchant address.',
+      body: 'NGN 10,000 shop credit is ready.',
       time: 'Now',
       actionLabel: 'Use win',
       icon: Icons.emoji_events_rounded,
@@ -5389,7 +5570,7 @@ class SampleData {
     NotificationItem(
       category: 'Tickets',
       title: 'Ticket issued',
-      body: 'Order PBC-2408 confirmed. Your ticket is counted in DRAW-2408.',
+      body: 'Order PBC-2408 confirmed.',
       time: '5 min',
       actionLabel: 'View ticket',
       icon: Icons.confirmation_number_rounded,
@@ -5409,7 +5590,7 @@ class SampleData {
     NotificationItem(
       category: 'Promos',
       title: 'Promo closes soon',
-      body: 'Weekend Promo Run ends in 38 minutes. See price and proof first.',
+      body: 'Weekend Promo Run ends in 38 minutes.',
       time: '1 hr',
       actionLabel: 'Explore',
       icon: Icons.campaign_rounded,

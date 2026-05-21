@@ -61,7 +61,7 @@ void main() {
     expect(find.text('Lagos Grocery Boost'), findsNothing);
   });
 
-  testWidgets('notifications open win proof and use flow', (tester) async {
+  testWidgets('notifications open win wheel and use flow', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(home: Scaffold(body: NotificationCenterSheet())),
     );
@@ -74,8 +74,10 @@ void main() {
     await tester.tap(find.text('Use win').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Proof the pick was fair'), findsOneWidget);
-    expect(find.text('Winning position'), findsOneWidget);
+    expect(find.text('Watch the wheel'), findsOneWidget);
+    expect(find.text('Turns'), findsOneWidget);
+    expect(find.text('Stops'), findsOneWidget);
+    expect(find.text('Spin again'), findsOneWidget);
 
     await tapVisible(tester, 'Claim win');
     expect(find.text('Show claim code'), findsOneWidget);
