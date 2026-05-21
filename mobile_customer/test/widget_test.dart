@@ -21,7 +21,7 @@ void main() {
   testWidgets('app shows sign up after onboarding', (tester) async {
     await tester.pumpWidget(const PayByChanceApp());
 
-    await tester.tap(find.text('Skip'));
+    await tester.tap(find.text('Skip intro'));
     await tester.pumpAndSettle();
 
     expect(find.text('Create account'), findsOneWidget);
@@ -40,13 +40,13 @@ void main() {
       ),
     );
 
-    expect(find.text('I want'), findsOneWidget);
+    expect(find.text('Show me'), findsOneWidget);
     expect(find.text('Win type'), findsOneWidget);
     expect(find.text('Sort by'), findsOneWidget);
     expect(find.text('Near me'), findsOneWidget);
     expect(find.text('Ending soon'), findsOneWidget);
-    expect(find.text('Low ticket'), findsOneWidget);
-    expect(find.text('Easy to use'), findsOneWidget);
+    expect(find.text('NGN 250 tickets'), findsOneWidget);
+    expect(find.text('Shop wins'), findsOneWidget);
     expect(find.text('Prize'), findsWidgets);
     expect(find.text('Ticket price'), findsOneWidget);
     expect(find.text('Time left'), findsOneWidget);
@@ -55,7 +55,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('1 open chances - Cash, Recommended'),
+      find.textContaining('1 open chances | Cash, Best picks'),
       findsOneWidget,
     );
     expect(find.text('Lagos Grocery Boost'), findsNothing);
@@ -77,17 +77,21 @@ void main() {
     expect(find.text('Watch the wheel'), findsOneWidget);
     expect(find.text('Turns'), findsOneWidget);
     expect(find.text('Stops'), findsOneWidget);
-    expect(find.text('Spin again'), findsOneWidget);
+    expect(find.text('Spin again with 1 ticket'), findsOneWidget);
 
-    await tapVisible(tester, 'Claim win');
-    expect(find.text('Show claim code'), findsOneWidget);
-
-    await tapVisible(tester, 'Use at merchant');
-    expect(find.text('Mattoris Supermarts Osapa'), findsWidgets);
+    await tapVisible(tester, 'Open shop pass');
+    expect(find.text('Shop win pass'), findsOneWidget);
+    expect(find.text('Pass code'), findsOneWidget);
     expect(
       find.text('Plot 7, Admiralty Way, Lekki Phase 1, Lagos'),
       findsOneWidget,
     );
+
+    await tapVisible(tester, 'Show QR to cashier');
+    expect(find.text('Spend from'), findsOneWidget);
+    expect(find.text('Shop credit'), findsOneWidget);
+    expect(find.text('Cash wallet'), findsOneWidget);
+    expect(find.text('Untouched'), findsOneWidget);
   });
 
   testWidgets('first user can sign up, add money, buy ticket, and see guide', (
@@ -95,13 +99,13 @@ void main() {
   ) async {
     await tester.pumpWidget(const PayByChanceApp());
 
-    await tester.tap(find.text('Skip'));
+    await tester.tap(find.text('Skip intro'));
     await tester.pumpAndSettle();
 
     await tapVisible(tester, 'Send code');
     expect(find.text('Enter your code'), findsOneWidget);
 
-    await tapVisible(tester, 'Check code');
+    await tapVisible(tester, 'Confirm code');
     expect(find.text('Account ready'), findsOneWidget);
 
     await tapVisible(tester, 'Add money');
@@ -113,7 +117,7 @@ void main() {
     await tapVisible(tester, 'Buy first ticket');
     expect(find.text('Buy ticket'), findsWidgets);
 
-    await tapVisible(tester, 'Pay from wallet');
+    await tapVisible(tester, 'Buy with wallet');
     expect(find.text('Ticket bought'), findsOneWidget);
 
     await tapVisible(tester, 'Go to app');
