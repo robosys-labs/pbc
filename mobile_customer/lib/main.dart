@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -145,7 +147,7 @@ class _AppShellState extends State<AppShell> {
           ),
           IconButton(
             tooltip: 'Notification inbox',
-            icon: const Icon(Icons.notifications_none_rounded),
+            icon: const _NotificationBell(),
             onPressed: _showNotifications,
           ),
           Padding(
@@ -226,27 +228,9 @@ class _AppShellState extends State<AppShell> {
   void _showNotifications() {
     showModalBottomSheet<void>(
       context: context,
-      builder: (context) => const _SimpleSheet(
-        title: 'Notification inbox',
-        icon: Icons.notifications_active_rounded,
-        children: [
-          _TimelineRow(
-            title: 'Ticket issued',
-            body: 'Order PBC-2408 confirmed for Lagos Grocery Boost.',
-            color: PbcColors.green,
-          ),
-          _TimelineRow(
-            title: 'Almost done',
-            body: 'We will tell you when the winner is picked.',
-            color: PbcColors.purple,
-          ),
-          _TimelineRow(
-            title: 'Promo reminder',
-            body: 'Mattoris Supermarts shop reward closes tonight.',
-            color: PbcColors.orange,
-          ),
-        ],
-      ),
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (context) => const NotificationCenterSheet(),
     );
   }
 
@@ -320,6 +304,359 @@ class _AppShellState extends State<AppShell> {
             title: 'Wallet',
             body: 'Add money, see wins, and cash out.',
             color: PbcColors.green,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NotificationBell extends StatelessWidget {
+  const _NotificationBell();
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        const Icon(Icons.notifications_rounded),
+        Positioned(
+          right: -1,
+          top: -2,
+          child: Container(
+            width: 9,
+            height: 9,
+            decoration: BoxDecoration(
+              color: PbcColors.orange,
+              shape: BoxShape.circle,
+              border: Border.all(color: PbcColors.surface, width: 1.5),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class NotificationCenterSheet extends StatefulWidget {
+  const NotificationCenterSheet({super.key});
+
+  @override
+  State<NotificationCenterSheet> createState() =>
+      _NotificationCenterSheetState();
+}
+
+class _NotificationCenterSheetState extends State<NotificationCenterSheet> {
+  String _filter = 'All';
+
+  @override
+  Widget build(BuildContext context) {
+    final notifications = SampleData.notifications
+        .where((item) => _filter == 'All' || item.category == _filter)
+        .toList();
+
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.88,
+      minChildSize: 0.55,
+      maxChildSize: 0.95,
+      builder: (context, controller) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: PbcColors.surface,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+          ),
+          child: ListView(
+            controller: controller,
+            padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
+            children: [
+              const _SheetHandle(),
+              const SizedBox(height: 18),
+              Row(
+                children: [
+                  const _IconBadge(
+                    icon: Icons.notifications_active_rounded,
+                    color: PbcColors.purple,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Notifications',
+                          style: Theme.of(context).textTheme.headlineSmall
+                              ?.copyWith(fontWeight: FontWeight.w900),
+                        ),
+                        const Text(
+                          'Tickets, payments, wins, and reminders.',
+                          style: TextStyle(color: PbcColors.muted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  _StatusPill(label: '3 new', color: PbcColors.orange),
+                ],
+              ),
+              const SizedBox(height: 16),
+              const _NotificationStatusPanel(),
+              const SizedBox(height: 16),
+              _ExploreFilterGroup(
+                title: 'Show',
+                children: [
+                  for (final filter in const [
+                    ('All', Icons.inbox_rounded),
+                    ('Tickets', Icons.confirmation_number_rounded),
+                    ('Wins', Icons.emoji_events_rounded),
+                    ('Money', Icons.account_balance_wallet_rounded),
+                    ('Promos', Icons.campaign_rounded),
+                  ])
+                    _ExploreFilterChip(
+                      icon: filter.$2,
+                      label: filter.$1,
+                      selected: _filter == filter.$1,
+                      onTap: () => setState(() => _filter = filter.$1),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              for (final item in notifications) ...[
+                NotificationCard(item: item),
+                const SizedBox(height: 10),
+              ],
+              const SizedBox(height: 8),
+              const _SectionHeader(title: 'Message controls'),
+              const SizedBox(height: 10),
+              const _NotificationPreferenceCard(),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _NotificationStatusPanel extends StatelessWidget {
+  const _NotificationStatusPanel();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: PbcColors.border),
+      ),
+      child: const Row(
+        children: [
+          Expanded(
+            child: _SignalTile(
+              icon: Icons.phone_android_rounded,
+              label: 'Push',
+              value: 'On',
+              color: PbcColors.green,
+            ),
+          ),
+          SizedBox(width: 8),
+          Expanded(
+            child: _SignalTile(
+              icon: Icons.sms_rounded,
+              label: 'SMS',
+              value: 'Backup',
+              color: PbcColors.purple,
+            ),
+          ),
+          SizedBox(width: 8),
+          Expanded(
+            child: _SignalTile(
+              icon: Icons.mark_email_read_rounded,
+              label: 'Inbox',
+              value: 'Saved',
+              color: PbcColors.orange,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SignalTile extends StatelessWidget {
+  const _SignalTile({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 20),
+          const SizedBox(height: 6),
+          Text(
+            label,
+            style: const TextStyle(color: PbcColors.muted, fontSize: 11),
+          ),
+          Text(
+            value,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(color: color, fontWeight: FontWeight.w900),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class NotificationCard extends StatelessWidget {
+  const NotificationCard({super.key, required this.item});
+
+  final NotificationItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: item.unread
+              ? item.color.withValues(alpha: 0.4)
+              : PbcColors.border,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.035),
+            blurRadius: 14,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _IconBadge(icon: item.icon, color: item.color),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    _StatusPill(label: item.category, color: item.color),
+                    const SizedBox(width: 8),
+                    Text(
+                      item.time,
+                      style: const TextStyle(
+                        color: PbcColors.muted,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  item.title,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w900,
+                    fontSize: 15,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  item.body,
+                  style: const TextStyle(color: PbcColors.muted, height: 1.35),
+                ),
+                const SizedBox(height: 10),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => _openNotificationAction(context),
+                    icon: const Icon(Icons.arrow_forward_rounded, size: 17),
+                    label: Text(item.actionLabel),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _openNotificationAction(BuildContext context) {
+    if (item.category == 'Wins') {
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        backgroundColor: Colors.transparent,
+        builder: (context) => WinClaimSheet(ticket: SampleData.winTicket),
+      );
+      return;
+    }
+
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) => _SimpleSheet(
+        title: item.title,
+        icon: item.icon,
+        children: [
+          _TimelineRow(
+            title: item.actionLabel,
+            body: item.body,
+            color: item.color,
+          ),
+          const _TimelineRow(
+            title: 'Saved in app',
+            body: 'This message stays in the inbox for later checking.',
+            color: PbcColors.purple,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NotificationPreferenceCard extends StatelessWidget {
+  const _NotificationPreferenceCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: _panelDecoration(),
+      child: const Column(
+        children: [
+          _SettingRow(
+            icon: Icons.emoji_events_rounded,
+            title: 'Win alerts',
+            value: 'Push + SMS',
+          ),
+          _SettingRow(
+            icon: Icons.receipt_long_rounded,
+            title: 'Payment receipts',
+            value: 'Always on',
+          ),
+          _SettingRow(
+            icon: Icons.nights_stay_rounded,
+            title: 'Quiet hours',
+            value: '10pm-7am',
           ),
         ],
       ),
@@ -1387,6 +1724,7 @@ class _FilterOption {
 
 class _ExplorePageState extends State<ExplorePage> {
   String _filter = 'All';
+  String _need = 'Recommended';
   CycleSort _sort = CycleSort.timeLeft;
 
   static const _typeOptions = [
@@ -1396,11 +1734,27 @@ class _ExplorePageState extends State<ExplorePage> {
     _FilterOption(label: 'Promo', icon: Icons.campaign_rounded),
   ];
 
+  static const _needOptions = [
+    _FilterOption(label: 'Recommended', icon: Icons.auto_awesome_rounded),
+    _FilterOption(label: 'Near me', icon: Icons.near_me_rounded),
+    _FilterOption(label: 'Ending soon', icon: Icons.timer_rounded),
+    _FilterOption(label: 'Low ticket', icon: Icons.savings_rounded),
+    _FilterOption(label: 'Easy to use', icon: Icons.qr_code_2_rounded),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final cycles = SampleData.cycles
-        .where((cycle) => _filter == 'All' || cycle.type == _filter)
-        .toList();
+    final cycles = SampleData.cycles.where((cycle) {
+      final typeMatch = _filter == 'All' || cycle.type == _filter;
+      final needMatch = switch (_need) {
+        'Near me' => cycle.distanceKm <= 3.5,
+        'Ending soon' => cycle.minutesLeft <= 90,
+        'Low ticket' => cycle.ticketPrice <= 250,
+        'Easy to use' => cycle.type == 'Shop',
+        _ => true,
+      };
+      return typeMatch && needMatch;
+    }).toList();
     cycles.sort((left, right) {
       return switch (_sort) {
         CycleSort.prize => right.prizeAmount.compareTo(left.prizeAmount),
@@ -1420,12 +1774,13 @@ class _ExplorePageState extends State<ExplorePage> {
         ),
         const SizedBox(height: 6),
         const Text(
-          'Choose by type, prize, ticket price, or time left.',
+          'Choose by what you want to win, where to use it, and how soon it ends.',
           style: TextStyle(color: PbcColors.muted, height: 1.35),
         ),
         const SizedBox(height: 14),
         _ExploreSummary(
           count: cycles.length,
+          filterLabel: _filter == 'All' ? _need : '$_filter, $_need',
           sortLabel: switch (_sort) {
             CycleSort.prize => 'big prize first',
             CycleSort.ticketPrice => 'lowest ticket first',
@@ -1433,8 +1788,23 @@ class _ExplorePageState extends State<ExplorePage> {
           },
         ),
         const SizedBox(height: 14),
+        _DecisionGuideStrip(onTap: _showDecisionGuide),
+        const SizedBox(height: 16),
         _ExploreFilterGroup(
-          title: 'Show',
+          title: 'I want',
+          children: [
+            for (final option in _needOptions)
+              _ExploreFilterChip(
+                icon: option.icon,
+                label: option.label,
+                selected: _need == option.label,
+                onTap: () => setState(() => _need = option.label),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _ExploreFilterGroup(
+          title: 'Win type',
           children: [
             for (final option in _typeOptions)
               _ExploreFilterChip(
@@ -1476,14 +1846,17 @@ class _ExplorePageState extends State<ExplorePage> {
               ? EmptyStateCard(
                   key: const ValueKey('explore-empty'),
                   illustration: IllustrationAssets.emptyTickets,
-                  title: 'No nearby chances yet',
+                  title: 'No match right now',
                   body:
-                      'When a shop near you has a PayByChance offer, you will see it here.',
-                  actionLabel: 'Show all',
-                  onAction: () => setState(() => _filter = 'All'),
+                      'Try all chances, or pick a wider type. Nothing is hidden.',
+                  actionLabel: 'Show all chances',
+                  onAction: () => setState(() {
+                    _filter = 'All';
+                    _need = 'Recommended';
+                  }),
                 )
               : Column(
-                  key: ValueKey(_filter),
+                  key: ValueKey('$_filter-$_need-$_sort'),
                   children: [
                     for (final cycle in cycles) ...[
                       CycleCard(
@@ -1498,12 +1871,49 @@ class _ExplorePageState extends State<ExplorePage> {
       ],
     );
   }
+
+  void _showDecisionGuide() {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) => const _SimpleSheet(
+        title: 'Before you choose',
+        icon: Icons.fact_check_rounded,
+        children: [
+          _TimelineRow(
+            title: '1. Prize',
+            body: 'What can I win?',
+            color: PbcColors.green,
+          ),
+          _TimelineRow(
+            title: '2. Ticket price',
+            body: 'How much is one chance?',
+            color: PbcColors.purple,
+          ),
+          _TimelineRow(
+            title: '3. Time left',
+            body: 'How long before the draw?',
+            color: PbcColors.orange,
+          ),
+          _TimelineRow(
+            title: '4. Winner proof',
+            body: 'How will I know the pick was fair?',
+            color: PbcColors.teal,
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 class _ExploreSummary extends StatelessWidget {
-  const _ExploreSummary({required this.count, required this.sortLabel});
+  const _ExploreSummary({
+    required this.count,
+    required this.filterLabel,
+    required this.sortLabel,
+  });
 
   final int count;
+  final String filterLabel;
   final String sortLabel;
 
   @override
@@ -1520,12 +1930,118 @@ class _ExploreSummary extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              '$count open chances, $sortLabel',
+              '$count open chances - $filterLabel - $sortLabel',
               style: const TextStyle(
                 color: PbcColors.purple,
                 fontWeight: FontWeight.w900,
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DecisionGuideStrip extends StatelessWidget {
+  const _DecisionGuideStrip({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: PbcColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.fact_check_rounded, color: PbcColors.teal),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'Check before you pay',
+                  style: TextStyle(fontWeight: FontWeight.w900),
+                ),
+              ),
+              TextButton(onPressed: onTap, child: const Text('See all')),
+            ],
+          ),
+          const SizedBox(height: 10),
+          const Row(
+            children: [
+              Expanded(
+                child: _SmallDecisionTile(
+                  label: 'Prize',
+                  value: 'Win value',
+                  color: PbcColors.green,
+                ),
+              ),
+              SizedBox(width: 8),
+              Expanded(
+                child: _SmallDecisionTile(
+                  label: 'Price',
+                  value: 'Per ticket',
+                  color: PbcColors.purple,
+                ),
+              ),
+              SizedBox(width: 8),
+              Expanded(
+                child: _SmallDecisionTile(
+                  label: 'Proof',
+                  value: 'Fair pick',
+                  color: PbcColors.teal,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SmallDecisionTile extends StatelessWidget {
+  const _SmallDecisionTile({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
+
+  final String label;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontWeight: FontWeight.w900,
+              fontSize: 12,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
           ),
         ],
       ),
@@ -1652,6 +2168,7 @@ class _ScanPageState extends State<ScanPage> {
           switchOutCurve: Curves.easeInCubic,
           child: _resolved
               ? _MerchantResolvedCard(
+                  cycle: SampleData.cycles.first,
                   onContinue: () => widget.onOpenCycle(SampleData.cycles.first),
                 )
               : EmptyStateCard(
@@ -1753,6 +2270,8 @@ class _TicketsPageState extends State<TicketsPage> {
         SampleData.tickets
             .where((ticket) => ticket.status == 'Closed')
             .toList(),
+      'Claims' =>
+        SampleData.tickets.where((ticket) => ticket.status == 'Won').toList(),
       _ => <Ticket>[],
     };
 
@@ -1801,7 +2320,12 @@ class _TicketsPageState extends State<TicketsPage> {
                   key: ValueKey(_segment),
                   children: [
                     for (final ticket in tickets) ...[
-                      TicketCard(ticket: ticket),
+                      TicketCard(
+                        ticket: ticket,
+                        onUseWin: ticket.status == 'Won'
+                            ? () => _showWinFlow(ticket)
+                            : null,
+                      ),
                       const SizedBox(height: 12),
                     ],
                   ],
@@ -1837,6 +2361,16 @@ class _TicketsPageState extends State<TicketsPage> {
           ),
         ],
       ),
+    );
+  }
+
+  void _showWinFlow(Ticket ticket) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => WinClaimSheet(ticket: ticket),
     );
   }
 }
@@ -1915,29 +2449,7 @@ class WalletPage extends StatelessWidget {
                     child: _WalletAction(
                       icon: Icons.storefront_rounded,
                       label: 'Spend at shop',
-                      onTap: () => _showWalletSheet(
-                        context,
-                        title: 'Spend shop win',
-                        icon: Icons.storefront_rounded,
-                        children: const [
-                          _TimelineRow(
-                            title: 'Pick the shop',
-                            body:
-                                'Shop wins show where you can spend them and when they end.',
-                            color: PbcColors.green,
-                          ),
-                          _TimelineRow(
-                            title: 'Scan shop QR',
-                            body: 'We check the shop before using your win.',
-                            color: PbcColors.purple,
-                          ),
-                          _TimelineRow(
-                            title: 'Receipt issued',
-                            body: 'You get a receipt after you spend the win.',
-                            color: PbcColors.orange,
-                          ),
-                        ],
-                      ),
+                      onTap: () => _showWinSheet(context),
                     ),
                   ),
                 ],
@@ -2011,6 +2523,16 @@ class WalletPage extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       builder: (context) => const WalletTopUpSheet(),
+    );
+  }
+
+  static void _showWinSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => WinClaimSheet(ticket: SampleData.winTicket),
     );
   }
 }
@@ -2175,6 +2697,8 @@ class PurchaseSheet extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   _ProgressBlock(cycle: cycle),
+                  const SizedBox(height: 12),
+                  DrawProofPreview(cycle: cycle),
                   const SizedBox(height: 16),
                   Container(
                     padding: const EdgeInsets.all(16),
@@ -2340,6 +2864,16 @@ class CycleCard extends StatelessWidget {
                           fontSize: 13,
                         ),
                       ),
+                      const SizedBox(height: 3),
+                      Text(
+                        cycle.merchantAddress,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: PbcColors.muted,
+                          fontSize: 12,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -2350,8 +2884,123 @@ class CycleCard extends StatelessWidget {
             _CyclePrimaryMetrics(cycle: cycle),
             const SizedBox(height: 14),
             _ProgressBlock(cycle: cycle),
+            const SizedBox(height: 12),
+            _DrawProofMini(cycle: cycle),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _DrawProofMini extends StatelessWidget {
+  const _DrawProofMini({required this.cycle});
+
+  final Cycle cycle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: PbcColors.teal.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.verified_user_rounded, color: PbcColors.teal),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Fair draw proof: ${cycle.drawId}',
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                color: PbcColors.teal,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class DrawProofPreview extends StatelessWidget {
+  const DrawProofPreview({super.key, required this.cycle});
+
+  final Cycle cycle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: PbcColors.teal.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: PbcColors.teal.withValues(alpha: 0.18)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.verified_user_rounded, color: PbcColors.teal),
+              const SizedBox(width: 8),
+              const Expanded(
+                child: Text(
+                  'How the winner is proven',
+                  style: TextStyle(
+                    color: PbcColors.teal,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              _StatusPill(label: cycle.drawId, color: PbcColors.teal),
+            ],
+          ),
+          const SizedBox(height: 12),
+          _ProofLine(label: 'Locked before draw', value: cycle.seedHash),
+          _ProofLine(label: 'Paid ticket list', value: cycle.ticketListHash),
+          _ProofLine(label: 'Public random number', value: cycle.publicRandom),
+          const SizedBox(height: 8),
+          const Text(
+            'After the draw, the hidden seed is shown so anyone can check the selected position.',
+            style: TextStyle(color: PbcColors.muted, height: 1.35),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProofLine extends StatelessWidget {
+  const _ProofLine({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 124,
+            child: Text(
+              label,
+              style: const TextStyle(color: PbcColors.muted, fontSize: 12),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontWeight: FontWeight.w900),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -2448,9 +3097,10 @@ class _CompactCycleMetric extends StatelessWidget {
 }
 
 class TicketCard extends StatelessWidget {
-  const TicketCard({super.key, required this.ticket});
+  const TicketCard({super.key, required this.ticket, this.onUseWin});
 
   final Ticket ticket;
+  final VoidCallback? onUseWin;
 
   @override
   Widget build(BuildContext context) {
@@ -2502,9 +3152,684 @@ class TicketCard extends StatelessWidget {
             body: ticket.timelineBody,
             color: ticket.color,
           ),
+          if (ticket.status == 'Won') ...[
+            const SizedBox(height: 12),
+            _WinReadyPanel(ticket: ticket, onUseWin: onUseWin),
+          ],
         ],
       ),
     );
+  }
+}
+
+class _WinReadyPanel extends StatelessWidget {
+  const _WinReadyPanel({required this.ticket, required this.onUseWin});
+
+  final Ticket ticket;
+  final VoidCallback? onUseWin;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: PbcColors.green.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(Icons.emoji_events_rounded, color: PbcColors.green),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  '${ticket.prize ?? ticket.amount} ready to use',
+                  style: const TextStyle(
+                    color: PbcColors.green,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            '${ticket.merchantName ?? 'PayByChance'} - ${ticket.merchantAddress ?? 'Wallet'}',
+            style: const TextStyle(color: PbcColors.muted, height: 1.3),
+          ),
+          const SizedBox(height: 10),
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              backgroundColor: PbcColors.green,
+              foregroundColor: Colors.white,
+              minimumSize: const Size.fromHeight(46),
+            ),
+            onPressed: onUseWin,
+            icon: const Icon(Icons.qr_code_2_rounded),
+            label: const Text('Use win'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class WinClaimSheet extends StatefulWidget {
+  const WinClaimSheet({super.key, required this.ticket});
+
+  final Ticket ticket;
+
+  @override
+  State<WinClaimSheet> createState() => _WinClaimSheetState();
+}
+
+class _WinClaimSheetState extends State<WinClaimSheet> {
+  int _step = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final ticket = widget.ticket;
+    final steps = ['Proof', 'Claim', 'Use', 'Receipt'];
+
+    return Container(
+      decoration: const BoxDecoration(
+        color: PbcColors.surface,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+      ),
+      child: Stack(
+        children: [
+          DraggableScrollableSheet(
+            expand: false,
+            initialChildSize: 0.92,
+            minChildSize: 0.6,
+            maxChildSize: 0.96,
+            builder: (context, controller) {
+              return Column(
+                children: [
+                  Expanded(
+                    child: ListView(
+                      controller: controller,
+                      padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+                      children: [
+                        const _SheetHandle(),
+                        const SizedBox(height: 18),
+                        _WinHero(ticket: ticket),
+                        const SizedBox(height: 16),
+                        _ClaimStepTabs(steps: steps, selected: _step),
+                        const SizedBox(height: 16),
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 260),
+                          child: switch (_step) {
+                            0 => _WinProofStep(ticket: ticket),
+                            1 => _WinClaimStep(ticket: ticket),
+                            2 => _WinUseStep(ticket: ticket),
+                            _ => _WinReceiptStep(ticket: ticket),
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                    decoration: BoxDecoration(
+                      color: PbcColors.surface,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.06),
+                          blurRadius: 18,
+                          offset: const Offset(0, -8),
+                        ),
+                      ],
+                    ),
+                    child: FilledButton.icon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: _step == steps.length - 1
+                            ? PbcColors.green
+                            : PbcColors.orange,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(52),
+                      ),
+                      onPressed: () {
+                        if (_step == steps.length - 1) {
+                          Navigator.of(context).pop();
+                          return;
+                        }
+                        setState(() => _step++);
+                      },
+                      icon: Icon(
+                        _step == steps.length - 1
+                            ? Icons.check_circle_rounded
+                            : Icons.arrow_forward_rounded,
+                      ),
+                      label: Text(
+                        _step == steps.length - 1
+                            ? 'Done'
+                            : switch (_step) {
+                                0 => 'Claim win',
+                                1 => 'Use at merchant',
+                                _ => 'Save receipt',
+                              },
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+          if (_step == 0) const Positioned.fill(child: ConfettiBurst()),
+        ],
+      ),
+    );
+  }
+}
+
+class _WinHero extends StatelessWidget {
+  const _WinHero({required this.ticket});
+
+  final Ticket ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: PbcColors.ink,
+        borderRadius: BorderRadius.circular(24),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const _IconBadge(
+                icon: Icons.emoji_events_rounded,
+                color: PbcColors.orange,
+              ),
+              const Spacer(),
+              _StatusPill(label: 'Winner', color: PbcColors.orange),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Text(
+            ticket.prize ?? ticket.amount,
+            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '${ticket.cycle} - ${ticket.reference}',
+            style: const TextStyle(color: Colors.white70, height: 1.35),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: _DarkMetric(
+                  label: 'Claim by',
+                  value: ticket.claimDeadline ?? 'Today',
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _DarkMetric(
+                  label: 'Use at',
+                  value: ticket.merchantName ?? 'Wallet',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _DarkMetric extends StatelessWidget {
+  const _DarkMetric({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(color: Colors.white60, fontSize: 12),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ClaimStepTabs extends StatelessWidget {
+  const _ClaimStepTabs({required this.steps, required this.selected});
+
+  final List<String> steps;
+  final int selected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        for (var index = 0; index < steps.length; index++) ...[
+          Expanded(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(
+                color: index <= selected ? PbcColors.purple : Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: index <= selected
+                      ? PbcColors.purple
+                      : PbcColors.border,
+                ),
+              ),
+              child: Text(
+                steps[index],
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: index <= selected ? Colors.white : PbcColors.muted,
+                  fontWeight: FontWeight.w900,
+                  fontSize: 12,
+                ),
+              ),
+            ),
+          ),
+          if (index != steps.length - 1) const SizedBox(width: 6),
+        ],
+      ],
+    );
+  }
+}
+
+class _WinProofStep extends StatelessWidget {
+  const _WinProofStep({required this.ticket});
+
+  final Ticket ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      key: const ValueKey('proof-step'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Proof the pick was fair',
+          style: Theme.of(
+            context,
+          ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'The draw uses a locked seed plus a public random number. After the draw, the hidden seed is revealed so anyone can check the result.',
+          style: TextStyle(color: PbcColors.muted, height: 1.35),
+        ),
+        const SizedBox(height: 14),
+        _ProofAuditCard(ticket: ticket),
+      ],
+    );
+  }
+}
+
+class _ProofAuditCard extends StatelessWidget {
+  const _ProofAuditCard({required this.ticket});
+
+  final Ticket ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: _panelDecoration(),
+      child: Column(
+        children: [
+          _ProofRow(
+            icon: Icons.lock_rounded,
+            title: 'Locked before draw',
+            value: ticket.seedHash ?? 'SHA256: 7FD9...A12C',
+            color: PbcColors.purple,
+          ),
+          _ProofRow(
+            icon: Icons.list_alt_rounded,
+            title: 'Paid tickets counted',
+            value: ticket.ticketListHash ?? 'List hash: 91E4...72B0',
+            color: PbcColors.green,
+          ),
+          _ProofRow(
+            icon: Icons.public_rounded,
+            title: 'Public random added',
+            value: ticket.publicRandom ?? 'Beacon: 554291',
+            color: PbcColors.orange,
+          ),
+          _ProofRow(
+            icon: Icons.confirmation_number_rounded,
+            title: 'Winning position',
+            value: ticket.winningPosition ?? '164 of 200',
+            color: PbcColors.teal,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ProofRow extends StatelessWidget {
+  const _ProofRow({
+    required this.icon,
+    required this.title,
+    required this.value,
+    required this.color,
+  });
+
+  final IconData icon;
+  final String title;
+  final String value;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: color, size: 18),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(fontWeight: FontWeight.w900),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  value,
+                  style: const TextStyle(color: PbcColors.muted, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          const Icon(
+            Icons.content_copy_rounded,
+            color: PbcColors.muted,
+            size: 18,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WinClaimStep extends StatelessWidget {
+  const _WinClaimStep({required this.ticket});
+
+  final Ticket ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      key: const ValueKey('claim-step'),
+      children: [
+        const _TimelineRow(
+          title: 'Win saved to your account',
+          body: 'Only this phone number can use this win.',
+          color: PbcColors.green,
+        ),
+        _TimelineRow(
+          title: 'Show claim code',
+          body: 'Code ${ticket.claimCode ?? 'PBC-WIN-4810'} is used once.',
+          color: PbcColors.purple,
+        ),
+        _TimelineRow(
+          title: 'Claim before deadline',
+          body: 'Deadline: ${ticket.claimDeadline ?? '26 May, 6:00 PM'}.',
+          color: PbcColors.orange,
+        ),
+      ],
+    );
+  }
+}
+
+class _WinUseStep extends StatelessWidget {
+  const _WinUseStep({required this.ticket});
+
+  final Ticket ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      key: const ValueKey('use-step'),
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _MerchantAddressCard(ticket: ticket),
+        const SizedBox(height: 12),
+        const _WinUseProcess(),
+      ],
+    );
+  }
+}
+
+class _WinUseProcess extends StatelessWidget {
+  const _WinUseProcess();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: _panelDecoration(),
+      child: const Column(
+        children: [
+          _TimelineRow(
+            title: '1. Go to merchant',
+            body: 'Use the address shown here. The win works only there.',
+            color: PbcColors.green,
+          ),
+          _TimelineRow(
+            title: '2. Scan shop QR',
+            body: 'The shop QR checks that you are at the right branch.',
+            color: PbcColors.purple,
+          ),
+          _TimelineRow(
+            title: '3. Receipt saved',
+            body: 'The win is marked used and cannot be spent twice.',
+            color: PbcColors.orange,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MerchantAddressCard extends StatelessWidget {
+  const _MerchantAddressCard({required this.ticket});
+
+  final Ticket ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: _panelDecoration(),
+      child: Row(
+        children: [
+          const _IconBadge(
+            icon: Icons.storefront_rounded,
+            color: PbcColors.green,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  ticket.merchantName ?? 'Mattoris Supermarts',
+                  style: const TextStyle(fontWeight: FontWeight.w900),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  ticket.merchantAddress ??
+                      'Plot 7, Admiralty Way, Lekki Phase 1, Lagos',
+                  style: const TextStyle(color: PbcColors.muted, height: 1.3),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _WinReceiptStep extends StatelessWidget {
+  const _WinReceiptStep({required this.ticket});
+
+  final Ticket ticket;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      key: const ValueKey('receipt-step'),
+      children: [
+        const _TrustBanner(
+          icon: Icons.receipt_long_rounded,
+          title: 'Receipt saved',
+          body:
+              'The merchant spend is now in Wallet and the win cannot be used twice.',
+        ),
+        const SizedBox(height: 12),
+        WalletEntryTile(
+          entry: WalletEntry(
+            title: 'Shop win used',
+            reference:
+                '${ticket.merchantName ?? 'Mattoris'} - receipt ${ticket.claimCode ?? 'PBC-WIN-4810'}',
+            amount: '-${ticket.prize ?? ticket.amount}',
+            icon: Icons.receipt_long_rounded,
+            color: PbcColors.green,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class ConfettiBurst extends StatefulWidget {
+  const ConfettiBurst({super.key});
+
+  @override
+  State<ConfettiBurst> createState() => _ConfettiBurstState();
+}
+
+class _ConfettiBurstState extends State<ConfettiBurst>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          return CustomPaint(
+            painter: _ConfettiPainter(progress: _controller.value),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ConfettiPainter extends CustomPainter {
+  const _ConfettiPainter({required this.progress});
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final colors = [
+      PbcColors.orange,
+      PbcColors.green,
+      PbcColors.purple,
+      PbcColors.teal,
+    ];
+    final center = Offset(size.width / 2, 120);
+    for (var index = 0; index < 34; index++) {
+      final angle = (index / 34) * math.pi * 2;
+      final speed = 90 + (index % 5) * 24;
+      final fall = progress * progress * 260;
+      final offset = Offset(
+        center.dx + math.cos(angle) * speed * progress,
+        center.dy + math.sin(angle) * speed * progress + fall,
+      );
+      final paint = Paint()
+        ..color = colors[index % colors.length].withValues(
+          alpha: (1 - progress).clamp(0.0, 1.0),
+        );
+      canvas.save();
+      canvas.translate(offset.dx, offset.dy);
+      canvas.rotate(angle + progress * math.pi);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-4, -7, 8, 14),
+          const Radius.circular(2),
+        ),
+        paint,
+      );
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ConfettiPainter oldDelegate) {
+    return oldDelegate.progress != progress;
   }
 }
 
@@ -2893,8 +4218,9 @@ class _NewCustomerGuideCard extends StatelessWidget {
 }
 
 class _MerchantResolvedCard extends StatelessWidget {
-  const _MerchantResolvedCard({required this.onContinue});
+  const _MerchantResolvedCard({required this.cycle, required this.onContinue});
 
+  final Cycle cycle;
   final VoidCallback onContinue;
 
   @override
@@ -2912,17 +4238,21 @@ class _MerchantResolvedCard extends StatelessWidget {
                 color: PbcColors.green,
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Mattoris Supermarts Osapa',
-                      style: TextStyle(fontWeight: FontWeight.w800),
+                      cycle.owner,
+                      style: const TextStyle(fontWeight: FontWeight.w800),
                     ),
                     Text(
-                      'Shop win can be spent here',
-                      style: TextStyle(color: PbcColors.muted, fontSize: 13),
+                      cycle.merchantAddress,
+                      style: const TextStyle(
+                        color: PbcColors.muted,
+                        fontSize: 13,
+                        height: 1.25,
+                      ),
                     ),
                   ],
                 ),
@@ -2931,25 +4261,27 @@ class _MerchantResolvedCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          const Row(
+          Row(
             children: [
               Expanded(
                 child: _AmountPill(
                   label: 'Reward',
-                  value: 'NGN 10,000',
+                  value: cycle.prize,
                   color: PbcColors.green,
                 ),
               ),
-              SizedBox(width: 10),
+              const SizedBox(width: 10),
               Expanded(
                 child: _AmountPill(
                   label: 'Ticket',
-                  value: 'NGN 250',
+                  value: formatNaira(cycle.ticketPrice),
                   color: PbcColors.purple,
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 12),
+          _MerchantUsePanel(cycle: cycle),
           const SizedBox(height: 14),
           FilledButton.icon(
             style: FilledButton.styleFrom(
@@ -2960,6 +4292,35 @@ class _MerchantResolvedCard extends StatelessWidget {
             onPressed: onContinue,
             icon: const Icon(Icons.lock_rounded),
             label: const Text('Continue to secure order'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MerchantUsePanel extends StatelessWidget {
+  const _MerchantUsePanel({required this.cycle});
+
+  final Cycle cycle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: PbcColors.green.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.location_on_rounded, color: PbcColors.green),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '${cycle.distanceKm.toStringAsFixed(1)}km away - ${cycle.rewardUse}',
+              style: const TextStyle(fontWeight: FontWeight.w800, height: 1.25),
+            ),
           ),
         ],
       ),
@@ -3281,6 +4642,24 @@ class _SimpleSheet extends StatelessWidget {
   }
 }
 
+class _SheetHandle extends StatelessWidget {
+  const _SheetHandle();
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 44,
+        height: 4,
+        decoration: BoxDecoration(
+          color: PbcColors.border,
+          borderRadius: BorderRadius.circular(999),
+        ),
+      ),
+    );
+  }
+}
+
 class _TimelineRow extends StatelessWidget {
   const _TimelineRow({
     required this.title,
@@ -3571,6 +4950,7 @@ class PbcColors {
   static const purpleSoft = Color(0xFF6F42C1);
   static const orange = Color(0xFFFF8A3D);
   static const green = Color(0xFF15803D);
+  static const teal = Color(0xFF0F766E);
   static const ink = Color(0xFF1A1A1A);
   static const muted = Color(0xFF667085);
   static const border = Color(0xFFE5E7EB);
@@ -3625,6 +5005,13 @@ class Cycle {
     required this.prizeAmount,
     required this.ticketPrice,
     required this.minutesLeft,
+    required this.distanceKm,
+    required this.merchantAddress,
+    required this.rewardUse,
+    required this.drawId,
+    required this.seedHash,
+    required this.ticketListHash,
+    required this.publicRandom,
     required this.sold,
     required this.threshold,
     required this.strategy,
@@ -3640,6 +5027,13 @@ class Cycle {
   final int prizeAmount;
   final int ticketPrice;
   final int minutesLeft;
+  final double distanceKm;
+  final String merchantAddress;
+  final String rewardUse;
+  final String drawId;
+  final String seedHash;
+  final String ticketListHash;
+  final String publicRandom;
   final int sold;
   final int threshold;
   final String strategy;
@@ -3671,6 +5065,15 @@ class Ticket {
     required this.timelineTitle,
     required this.timelineBody,
     required this.color,
+    this.prize,
+    this.merchantName,
+    this.merchantAddress,
+    this.claimDeadline,
+    this.claimCode,
+    this.seedHash,
+    this.ticketListHash,
+    this.publicRandom,
+    this.winningPosition,
   });
 
   final String cycle;
@@ -3682,6 +5085,15 @@ class Ticket {
   final String timelineTitle;
   final String timelineBody;
   final Color color;
+  final String? prize;
+  final String? merchantName;
+  final String? merchantAddress;
+  final String? claimDeadline;
+  final String? claimCode;
+  final String? seedHash;
+  final String? ticketListHash;
+  final String? publicRandom;
+  final String? winningPosition;
 }
 
 class Winner {
@@ -3712,6 +5124,28 @@ class WalletEntry {
   final String amount;
   final IconData icon;
   final Color color;
+}
+
+class NotificationItem {
+  const NotificationItem({
+    required this.category,
+    required this.title,
+    required this.body,
+    required this.time,
+    required this.actionLabel,
+    required this.icon,
+    required this.color,
+    this.unread = false,
+  });
+
+  final String category;
+  final String title;
+  final String body;
+  final String time;
+  final String actionLabel;
+  final IconData icon;
+  final Color color;
+  final bool unread;
 }
 
 class SampleData {
@@ -3783,6 +5217,13 @@ class SampleData {
       prizeAmount: 10000,
       ticketPrice: 250,
       minutesLeft: 85,
+      distanceKm: 1.8,
+      merchantAddress: 'Plot 7, Admiralty Way, Lekki Phase 1, Lagos',
+      rewardUse: 'Spend shop credit at this branch',
+      drawId: 'DRAW-2408',
+      seedHash: 'SHA256 7FD9...A12C',
+      ticketListHash: 'LIST 91E4...72B0',
+      publicRandom: 'BEACON 554291',
       sold: 164,
       threshold: 200,
       strategy: 'Winner is picked when 200 paid tickets are sold.',
@@ -3798,6 +5239,13 @@ class SampleData {
       prizeAmount: 50000,
       ticketPrice: 250,
       minutesLeft: 240,
+      distanceKm: 0.0,
+      merchantAddress: 'Cash reward - paid to PayByChance wallet',
+      rewardUse: 'Cash can be cashed out or spent',
+      drawId: 'DRAW-2392',
+      seedHash: 'SHA256 48AF...90DE',
+      ticketListHash: 'LIST 11C8...48EA',
+      publicRandom: 'BEACON 772104',
       sold: 429,
       threshold: 600,
       strategy: 'Winner is picked from paid tickets only.',
@@ -3813,6 +5261,13 @@ class SampleData {
       prizeAmount: 25000,
       ticketPrice: 250,
       minutesLeft: 38,
+      distanceKm: 4.2,
+      merchantAddress: '7B Moshood Olugbani Street, Victoria Island, Lagos',
+      rewardUse: 'Promo reward goes to wallet after claim',
+      drawId: 'DRAW-2317',
+      seedHash: 'SHA256 89BC...51AF',
+      ticketListHash: 'LIST C448...0DD2',
+      publicRandom: 'BEACON 118920',
       sold: 88,
       threshold: 120,
       strategy: 'We show how the winner is picked before you pay.',
@@ -3871,7 +5326,29 @@ class SampleData {
       timelineBody: 'Receipt and result stay here.',
       color: PbcColors.purple,
     ),
+    winTicket,
   ];
+
+  static const winTicket = Ticket(
+    cycle: 'Lagos Grocery Boost',
+    reference: 'PBC-2298-WIN',
+    status: 'Won',
+    quantity: 4,
+    amount: 'NGN 1,000',
+    drawStatus: 'Won',
+    timelineTitle: 'You won',
+    timelineBody: 'Your shop credit is ready. Proof and use steps are below.',
+    color: PbcColors.green,
+    prize: 'NGN 10,000',
+    merchantName: 'Mattoris Supermarts Osapa',
+    merchantAddress: 'Plot 7, Admiralty Way, Lekki Phase 1, Lagos',
+    claimDeadline: '26 May, 6:00 PM',
+    claimCode: 'PBC-WIN-4810',
+    seedHash: 'SHA256 7FD9...A12C',
+    ticketListHash: 'LIST 91E4...72B0',
+    publicRandom: 'BEACON 554291',
+    winningPosition: '164 of 200',
+  );
 
   static const walletEntries = [
     WalletEntry(
@@ -3893,6 +5370,49 @@ class SampleData {
       reference: 'PBC-2408-SQD - payment checked',
       amount: '-NGN 1,000',
       icon: Icons.confirmation_number_rounded,
+      color: PbcColors.orange,
+    ),
+  ];
+
+  static const notifications = [
+    NotificationItem(
+      category: 'Wins',
+      title: 'You won Lagos Grocery Boost',
+      body:
+          'NGN 10,000 shop credit is ready. Check proof, claim code, and merchant address.',
+      time: 'Now',
+      actionLabel: 'Use win',
+      icon: Icons.emoji_events_rounded,
+      color: PbcColors.green,
+      unread: true,
+    ),
+    NotificationItem(
+      category: 'Tickets',
+      title: 'Ticket issued',
+      body: 'Order PBC-2408 confirmed. Your ticket is counted in DRAW-2408.',
+      time: '5 min',
+      actionLabel: 'View ticket',
+      icon: Icons.confirmation_number_rounded,
+      color: PbcColors.purple,
+      unread: true,
+    ),
+    NotificationItem(
+      category: 'Money',
+      title: 'Payment checked',
+      body: 'Your wallet payment was verified. Receipt PBC-TOP-2041 is saved.',
+      time: '12 min',
+      actionLabel: 'Open wallet',
+      icon: Icons.receipt_long_rounded,
+      color: PbcColors.teal,
+      unread: true,
+    ),
+    NotificationItem(
+      category: 'Promos',
+      title: 'Promo closes soon',
+      body: 'Weekend Promo Run ends in 38 minutes. See price and proof first.',
+      time: '1 hr',
+      actionLabel: 'Explore',
+      icon: Icons.campaign_rounded,
       color: PbcColors.orange,
     ),
   ];

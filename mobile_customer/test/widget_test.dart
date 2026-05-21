@@ -40,8 +40,13 @@ void main() {
       ),
     );
 
-    expect(find.text('Show'), findsOneWidget);
+    expect(find.text('I want'), findsOneWidget);
+    expect(find.text('Win type'), findsOneWidget);
     expect(find.text('Sort by'), findsOneWidget);
+    expect(find.text('Near me'), findsOneWidget);
+    expect(find.text('Ending soon'), findsOneWidget);
+    expect(find.text('Low ticket'), findsOneWidget);
+    expect(find.text('Easy to use'), findsOneWidget);
     expect(find.text('Prize'), findsWidgets);
     expect(find.text('Ticket price'), findsOneWidget);
     expect(find.text('Time left'), findsOneWidget);
@@ -49,8 +54,38 @@ void main() {
     await tester.tap(find.text('Cash').first);
     await tester.pumpAndSettle();
 
-    expect(find.text('Transfer Cash Friday'), findsOneWidget);
+    expect(
+      find.textContaining('1 open chances - Cash, Recommended'),
+      findsOneWidget,
+    );
     expect(find.text('Lagos Grocery Boost'), findsNothing);
+  });
+
+  testWidgets('notifications open win proof and use flow', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: Scaffold(body: NotificationCenterSheet())),
+    );
+
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('You won Lagos Grocery Boost'), findsOneWidget);
+    expect(find.text('Push'), findsOneWidget);
+    expect(find.text('SMS'), findsOneWidget);
+
+    await tester.tap(find.text('Use win').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Proof the pick was fair'), findsOneWidget);
+    expect(find.text('Winning position'), findsOneWidget);
+
+    await tapVisible(tester, 'Claim win');
+    expect(find.text('Show claim code'), findsOneWidget);
+
+    await tapVisible(tester, 'Use at merchant');
+    expect(find.text('Mattoris Supermarts Osapa'), findsWidgets);
+    expect(
+      find.text('Plot 7, Admiralty Way, Lekki Phase 1, Lagos'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('first user can sign up, add money, buy ticket, and see guide', (
