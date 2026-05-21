@@ -36,14 +36,26 @@ platform :android do
     json_key = "credentials/google-play-service.json" if json_key.empty?
     json_key = File.expand_path(json_key, Dir.pwd)
 
-    aab_path = options[:aab].to_s.strip
-    aab_path = ENV["PLAY_AAB_PATH"].to_s.strip if aab_path.empty?
-    aab_path = "../build/app/outputs/bundle/release/app-release.aab" if aab_path.empty?
-    aab_path = File.expand_path(aab_path, Dir.pwd)
+    requested_aab = options[:aab].to_s.strip
+    requested_aab = ENV["PLAY_AAB_PATH"].to_s.strip if requested_aab.empty?
+
+    candidate_aabs = []
+    candidate_aabs << requested_aab unless requested_aab.empty?
+    candidate_aabs.concat(
+      [
+        "../build/app/outputs/bundle/release/app-release.aab",
+        "../../build/app/outputs/bundle/release/app-release.aab",
+        "build/app/outputs/bundle/release/app-release.aab",
+        "app/build/outputs/bundle/release/app-release.aab"
+      ]
+    )
+
+    expanded_candidates = candidate_aabs.map { |path| File.expand_path(path, Dir.pwd) }
+    aab_path = expanded_candidates.find { |path| File.exist?(path) }
 
     upload_store_listing = truthy(options[:upload_store_listing]) || truthy(ENV["PLAY_UPLOAD_STORE_LISTING"])
 
-    UI.user_error!("AAB file not found at #{aab_path}") unless File.exist?(aab_path)
+    UI.user_error!("AAB file not found. Checked: #{expanded_candidates.join(', ')}") if aab_path.nil?
     UI.user_error!("Google Play service account JSON not found at #{json_key}") unless File.exist?(json_key)
 
     upload_to_play_store(
