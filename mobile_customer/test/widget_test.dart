@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paybychance_customer/main.dart';
 
@@ -13,7 +14,7 @@ void main() {
     await tester.pumpWidget(const PayByChanceApp());
 
     expect(find.text('PayByChance'), findsOneWidget);
-    expect(find.text('See what you pay for.'), findsOneWidget);
+    expect(find.text('Know the rules first.'), findsOneWidget);
     expect(find.text('For age 18+'), findsOneWidget);
   });
 
@@ -27,7 +28,29 @@ void main() {
     expect(find.text('Sign up'), findsOneWidget);
     expect(find.text('Add money'), findsOneWidget);
     expect(find.text('Buy ticket'), findsWidgets);
+    expect(find.text('I am 18 or older'), findsOneWidget);
+    expect(find.text('Rules and privacy accepted'), findsOneWidget);
     expect(find.text('Send code'), findsOneWidget);
+  });
+
+  testWidgets('explore filters show the main decision points', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: ExplorePage(onOpenCycle: (_) {})),
+      ),
+    );
+
+    expect(find.text('Show'), findsOneWidget);
+    expect(find.text('Sort by'), findsOneWidget);
+    expect(find.text('Prize'), findsWidgets);
+    expect(find.text('Ticket price'), findsOneWidget);
+    expect(find.text('Time left'), findsOneWidget);
+
+    await tester.tap(find.text('Cash').first);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Transfer Cash Friday'), findsOneWidget);
+    expect(find.text('Lagos Grocery Boost'), findsNothing);
   });
 
   testWidgets('first user can sign up, add money, buy ticket, and see guide', (

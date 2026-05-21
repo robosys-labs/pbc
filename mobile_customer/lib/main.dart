@@ -140,7 +140,7 @@ class _AppShellState extends State<AppShell> {
         actions: [
           IconButton(
             tooltip: 'App guide',
-            icon: const Icon(Icons.lightbulb_outline_rounded),
+            icon: const Icon(Icons.tips_and_updates_rounded),
             onPressed: _showTourSheet,
           ),
           IconButton(
@@ -156,7 +156,7 @@ class _AppShellState extends State<AppShell> {
                 backgroundColor: PbcColors.lavender,
                 foregroundColor: PbcColors.purple,
               ),
-              icon: const Icon(Icons.person_outline_rounded),
+              icon: const Icon(Icons.person_rounded),
               onPressed: _showProfileSheet,
             ),
           ),
@@ -228,7 +228,7 @@ class _AppShellState extends State<AppShell> {
       context: context,
       builder: (context) => const _SimpleSheet(
         title: 'Notification inbox',
-        icon: Icons.notifications_active_outlined,
+        icon: Icons.notifications_active_rounded,
         children: [
           _TimelineRow(
             title: 'Ticket issued',
@@ -255,7 +255,7 @@ class _AppShellState extends State<AppShell> {
       context: context,
       builder: (context) => const _SimpleSheet(
         title: 'Safety settings',
-        icon: Icons.verified_user_outlined,
+        icon: Icons.verified_user_rounded,
         children: [
           _SettingRow(
             icon: Icons.password_rounded,
@@ -263,12 +263,12 @@ class _AppShellState extends State<AppShell> {
             value: 'Enabled',
           ),
           _SettingRow(
-            icon: Icons.shield_outlined,
+            icon: Icons.shield_rounded,
             title: 'Responsible play reminder',
             value: 'NGN 5,000 weekly',
           ),
           _SettingRow(
-            icon: Icons.campaign_outlined,
+            icon: Icons.campaign_rounded,
             title: 'Marketing messages',
             value: 'Off',
           ),
@@ -288,7 +288,7 @@ class _AppShellState extends State<AppShell> {
       isScrollControlled: true,
       builder: (context) => const _SimpleSheet(
         title: 'Quick guide',
-        icon: Icons.lightbulb_outline_rounded,
+        icon: Icons.tips_and_updates_rounded,
         children: [
           _TimelineRow(
             title: 'First time',
@@ -428,7 +428,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     },
                     icon: Icon(
                       _page == SampleData.onboarding.length - 1
-                          ? Icons.check_circle_outline_rounded
+                          ? Icons.check_circle_rounded
                           : Icons.arrow_forward_rounded,
                     ),
                     label: Text(
@@ -574,16 +574,28 @@ class _SignupPhoneStep extends StatelessWidget {
           const _ReadOnlyField(label: 'Phone', value: '0801 234 5678'),
           const SizedBox(height: 18),
           const _TrustBanner(
-            icon: Icons.lock_outline_rounded,
+            icon: Icons.lock_rounded,
             title: 'Your number is safe',
             body: 'We use it to log you in and send ticket messages.',
+          ),
+          const SizedBox(height: 12),
+          const _ConsentRow(
+            icon: Icons.verified_user_rounded,
+            title: 'I am 18 or older',
+            body: 'This is required before using PayByChance.',
+          ),
+          const SizedBox(height: 10),
+          const _ConsentRow(
+            icon: Icons.description_rounded,
+            title: 'Rules and privacy accepted',
+            body: 'You can read them again in Settings.',
           ),
           const SizedBox(height: 12),
           const _TipCard(text: 'Tip: Use the phone number you always carry.'),
           const SizedBox(height: 20),
           _PrimaryFlowButton(
             label: 'Send code',
-            icon: Icons.sms_outlined,
+            icon: Icons.sms_rounded,
             onPressed: onNext,
           ),
         ],
@@ -628,7 +640,7 @@ class _SignupCodeStep extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           const _TrustBanner(
-            icon: Icons.verified_user_outlined,
+            icon: Icons.verified_user_rounded,
             title: 'Code checked',
             body: 'Next, set your safety PIN.',
           ),
@@ -637,7 +649,7 @@ class _SignupCodeStep extends StatelessWidget {
           const SizedBox(height: 20),
           _PrimaryFlowButton(
             label: 'Check code',
-            icon: Icons.check_circle_outline_rounded,
+            icon: Icons.check_circle_rounded,
             onPressed: onNext,
           ),
         ],
@@ -689,7 +701,7 @@ class _SignupDoneStep extends StatelessWidget {
           const SizedBox(height: 20),
           _PrimaryFlowButton(
             label: 'Add money',
-            icon: Icons.account_balance_wallet_outlined,
+            icon: Icons.account_balance_wallet_rounded,
             onPressed: onNext,
           ),
         ],
@@ -758,7 +770,7 @@ class _FirstRechargeScreenState extends State<FirstRechargeScreen> {
               )
             else
               _TrustBanner(
-                icon: Icons.receipt_long_outlined,
+                icon: Icons.receipt_long_rounded,
                 title: 'Receipt saved',
                 body: 'Payment number PBC-TOP-2041 is in your money history.',
               ),
@@ -773,8 +785,8 @@ class _FirstRechargeScreenState extends State<FirstRechargeScreen> {
             _PrimaryFlowButton(
               label: _paid ? 'Buy first ticket' : 'Add ${formatNaira(_amount)}',
               icon: _paid
-                  ? Icons.confirmation_number_outlined
-                  : Icons.lock_outline_rounded,
+                  ? Icons.confirmation_number_rounded
+                  : Icons.lock_rounded,
               onPressed: () {
                 if (_paid) {
                   widget.onComplete();
@@ -881,7 +893,7 @@ class _FirstTicketScreenState extends State<FirstTicketScreen> {
             const SizedBox(height: 16),
             if (_bought) ...[
               const _TrustBanner(
-                icon: Icons.check_circle_outline_rounded,
+                icon: Icons.check_circle_rounded,
                 title: 'Ticket bought',
                 body:
                     'Ticket PBC-2412 is now in Tickets. We will tell you when winner is picked.',
@@ -901,7 +913,7 @@ class _FirstTicketScreenState extends State<FirstTicketScreen> {
               const _TransparencyChecklist(),
               const SizedBox(height: 12),
               const _TrustBanner(
-                icon: Icons.info_outline_rounded,
+                icon: Icons.info_rounded,
                 title: 'You may not win',
                 body:
                     'Buy only what you can afford. Your ticket and result stay in the app.',
@@ -912,7 +924,7 @@ class _FirstTicketScreenState extends State<FirstTicketScreen> {
             const SizedBox(height: 20),
             _PrimaryFlowButton(
               label: _bought ? 'Go to app' : 'Pay from wallet',
-              icon: _bought ? Icons.home_outlined : Icons.wallet_rounded,
+              icon: _bought ? Icons.home_rounded : Icons.wallet_rounded,
               onPressed: () {
                 if (_bought) {
                   widget.onComplete();
@@ -1119,7 +1131,7 @@ class _TipCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.lightbulb_outline_rounded, color: PbcColors.orange),
+          const Icon(Icons.tips_and_updates_rounded, color: PbcColors.orange),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -1129,6 +1141,54 @@ class _TipCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ConsentRow extends StatelessWidget {
+  const _ConsentRow({
+    required this.icon,
+    required this.title,
+    required this.body,
+  });
+
+  final IconData icon;
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: PbcColors.green.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: Icon(icon, color: PbcColors.green, size: 19),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w900)),
+              const SizedBox(height: 2),
+              Text(
+                body,
+                style: const TextStyle(
+                  color: PbcColors.muted,
+                  fontSize: 12,
+                  height: 1.25,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1316,14 +1376,38 @@ class ExplorePage extends StatefulWidget {
   State<ExplorePage> createState() => _ExplorePageState();
 }
 
+enum CycleSort { prize, ticketPrice, timeLeft }
+
+class _FilterOption {
+  const _FilterOption({required this.label, required this.icon});
+
+  final String label;
+  final IconData icon;
+}
+
 class _ExplorePageState extends State<ExplorePage> {
   String _filter = 'All';
+  CycleSort _sort = CycleSort.timeLeft;
+
+  static const _typeOptions = [
+    _FilterOption(label: 'All', icon: Icons.grid_view_rounded),
+    _FilterOption(label: 'Cash', icon: Icons.payments_rounded),
+    _FilterOption(label: 'Shop', icon: Icons.storefront_rounded),
+    _FilterOption(label: 'Promo', icon: Icons.campaign_rounded),
+  ];
 
   @override
   Widget build(BuildContext context) {
     final cycles = SampleData.cycles
         .where((cycle) => _filter == 'All' || cycle.type == _filter)
         .toList();
+    cycles.sort((left, right) {
+      return switch (_sort) {
+        CycleSort.prize => right.prizeAmount.compareTo(left.prizeAmount),
+        CycleSort.ticketPrice => left.ticketPrice.compareTo(right.ticketPrice),
+        CycleSort.timeLeft => left.minutesLeft.compareTo(right.minutesLeft),
+      };
+    });
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -1336,26 +1420,53 @@ class _ExplorePageState extends State<ExplorePage> {
         ),
         const SizedBox(height: 6),
         const Text(
-          'See prize, price, and time left before you pay.',
+          'Choose by type, prize, ticket price, or time left.',
           style: TextStyle(color: PbcColors.muted, height: 1.35),
         ),
-        const SizedBox(height: 16),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
+        const SizedBox(height: 14),
+        _ExploreSummary(
+          count: cycles.length,
+          sortLabel: switch (_sort) {
+            CycleSort.prize => 'big prize first',
+            CycleSort.ticketPrice => 'lowest ticket first',
+            CycleSort.timeLeft => 'ending soon first',
+          },
+        ),
+        const SizedBox(height: 14),
+        _ExploreFilterGroup(
+          title: 'Show',
           children: [
-            for (final option in const [
-              'All',
-              'Cash',
-              'Shop',
-              'Promo',
-              'Nearby',
-            ])
-              ChoiceChip(
-                label: Text(option),
-                selected: _filter == option,
-                onSelected: (_) => setState(() => _filter = option),
+            for (final option in _typeOptions)
+              _ExploreFilterChip(
+                icon: option.icon,
+                label: option.label,
+                selected: _filter == option.label,
+                onTap: () => setState(() => _filter = option.label),
               ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        _ExploreFilterGroup(
+          title: 'Sort by',
+          children: [
+            _ExploreFilterChip(
+              icon: Icons.emoji_events_rounded,
+              label: 'Prize',
+              selected: _sort == CycleSort.prize,
+              onTap: () => setState(() => _sort = CycleSort.prize),
+            ),
+            _ExploreFilterChip(
+              icon: Icons.sell_rounded,
+              label: 'Ticket price',
+              selected: _sort == CycleSort.ticketPrice,
+              onTap: () => setState(() => _sort = CycleSort.ticketPrice),
+            ),
+            _ExploreFilterChip(
+              icon: Icons.schedule_rounded,
+              label: 'Time left',
+              selected: _sort == CycleSort.timeLeft,
+              onTap: () => setState(() => _sort = CycleSort.timeLeft),
+            ),
           ],
         ),
         const SizedBox(height: 18),
@@ -1385,6 +1496,118 @@ class _ExplorePageState extends State<ExplorePage> {
                 ),
         ),
       ],
+    );
+  }
+}
+
+class _ExploreSummary extends StatelessWidget {
+  const _ExploreSummary({required this.count, required this.sortLabel});
+
+  final int count;
+  final String sortLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(
+        color: PbcColors.purple.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.filter_alt_rounded, color: PbcColors.purple),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              '$count open chances, $sortLabel',
+              style: const TextStyle(
+                color: PbcColors.purple,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ExploreFilterGroup extends StatelessWidget {
+  const _ExploreFilterGroup({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            color: PbcColors.muted,
+            fontSize: 12,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 8, children: children),
+      ],
+    );
+  }
+}
+
+class _ExploreFilterChip extends StatelessWidget {
+  const _ExploreFilterChip({
+    required this.icon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final foreground = selected ? PbcColors.purple : PbcColors.ink;
+    final background = selected ? PbcColors.lavender : Colors.white;
+
+    return Material(
+      color: background,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(999),
+        onTap: onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(
+              color: selected ? PbcColors.purple : PbcColors.border,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 17, color: foreground),
+              const SizedBox(width: 7),
+              Text(
+                label,
+                style: TextStyle(
+                  color: foreground,
+                  fontWeight: selected ? FontWeight.w900 : FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1593,7 +1816,7 @@ class _TicketsPageState extends State<TicketsPage> {
       context: context,
       builder: (context) => const _SimpleSheet(
         title: 'How wins work',
-        icon: Icons.emoji_events_outlined,
+        icon: Icons.emoji_events_rounded,
         children: [
           _TimelineRow(
             title: '1. We tell you',
@@ -1724,7 +1947,7 @@ class WalletPage extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         const _TrustBanner(
-          icon: Icons.receipt_long_outlined,
+          icon: Icons.receipt_long_rounded,
           title: 'Money history',
           body:
               'Every win, spend, and cash out is shown. Your balance does not change in secret.',
@@ -1746,7 +1969,7 @@ class WalletPage extends StatelessWidget {
           onAction: () => _showWalletSheet(
             context,
             title: 'How cash out works',
-            icon: Icons.policy_outlined,
+            icon: Icons.policy_rounded,
             children: const [
               _TimelineRow(
                 title: 'Use your own account',
@@ -1848,14 +2071,14 @@ class _WalletTopUpSheetState extends State<WalletTopUpSheet> {
               )
             else
               const _TrustBanner(
-                icon: Icons.receipt_long_outlined,
+                icon: Icons.receipt_long_rounded,
                 title: 'Receipt saved',
                 body: 'Your money is ready. Payment number PBC-TOP-7781.',
               ),
             const SizedBox(height: 16),
             _PrimaryFlowButton(
               label: _paid ? 'Done' : 'Add ${formatNaira(_amount)}',
-              icon: _paid ? Icons.check_circle_outline : Icons.lock_outline,
+              icon: _paid ? Icons.check_circle_rounded : Icons.lock_rounded,
               onPressed: () {
                 if (_paid) {
                   Navigator.of(context).pop();
@@ -2058,7 +2281,7 @@ class PurchaseSheet extends StatelessWidget {
                         : null,
                     icon: Icon(
                       reference == null
-                          ? Icons.lock_outline_rounded
+                          ? Icons.lock_rounded
                           : Icons.confirmation_number_rounded,
                     ),
                     label: Text(
@@ -2124,30 +2347,102 @@ class CycleCard extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 14),
-            Row(
-              children: [
-                Expanded(
-                  child: _AmountPill(
-                    label: 'Reward',
-                    value: cycle.prize,
-                    color: PbcColors.green,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _AmountPill(
-                    label: 'Ticket',
-                    value: formatNaira(cycle.ticketPrice),
-                    color: PbcColors.purple,
-                  ),
-                ),
-              ],
-            ),
+            _CyclePrimaryMetrics(cycle: cycle),
             const SizedBox(height: 14),
             _ProgressBlock(cycle: cycle),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _CyclePrimaryMetrics extends StatelessWidget {
+  const _CyclePrimaryMetrics({required this.cycle});
+
+  final Cycle cycle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: PbcColors.surface,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Prize',
+                  style: TextStyle(color: PbcColors.muted, fontSize: 12),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  cycle.prize,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    color: PbcColors.green,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _CompactCycleMetric(
+                icon: Icons.sell_rounded,
+                label: 'Ticket',
+                value: formatNaira(cycle.ticketPrice),
+              ),
+              const SizedBox(height: 8),
+              _CompactCycleMetric(
+                icon: Icons.schedule_rounded,
+                label: 'Time',
+                value: cycle.timeLeft,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CompactCycleMetric extends StatelessWidget {
+  const _CompactCycleMetric({
+    required this.icon,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 16, color: PbcColors.purple),
+        const SizedBox(width: 6),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              label,
+              style: const TextStyle(color: PbcColors.muted, fontSize: 11),
+            ),
+            Text(value, style: const TextStyle(fontWeight: FontWeight.w900)),
+          ],
+        ),
+      ],
     );
   }
 }
@@ -2553,7 +2848,7 @@ class _ConfidenceStrip extends StatelessWidget {
       ),
       child: const Row(
         children: [
-          Icon(Icons.shield_outlined, color: PbcColors.green),
+          Icon(Icons.shield_rounded, color: PbcColors.green),
           SizedBox(width: 10),
           Expanded(
             child: Text(
@@ -2582,7 +2877,7 @@ class _NewCustomerGuideCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(Icons.lightbulb_outline_rounded, color: PbcColors.orange),
+          const Icon(Icons.tips_and_updates_rounded, color: PbcColors.orange),
           const SizedBox(width: 10),
           const Expanded(
             child: Text(
@@ -2663,7 +2958,7 @@ class _MerchantResolvedCard extends StatelessWidget {
               minimumSize: const Size.fromHeight(48),
             ),
             onPressed: onContinue,
-            icon: const Icon(Icons.lock_outline_rounded),
+            icon: const Icon(Icons.lock_rounded),
             label: const Text('Continue to secure order'),
           ),
         ],
@@ -2798,11 +3093,7 @@ class _ProgressBlock extends StatelessWidget {
         const SizedBox(height: 8),
         Row(
           children: [
-            const Icon(
-              Icons.info_outline_rounded,
-              size: 16,
-              color: PbcColors.muted,
-            ),
+            const Icon(Icons.info_rounded, size: 16, color: PbcColors.muted),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
@@ -3223,14 +3514,11 @@ class _BrandMark extends StatelessWidget {
         Container(
           width: 34,
           height: 34,
-          decoration: BoxDecoration(
-            color: PbcColors.purple,
-            borderRadius: BorderRadius.circular(10),
-          ),
-          child: const Icon(
-            Icons.auto_awesome_rounded,
-            color: Colors.white,
-            size: 20,
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(10)),
+          clipBehavior: Clip.antiAlias,
+          child: SvgPicture.asset(
+            IllustrationAssets.brandIcon,
+            fit: BoxFit.cover,
           ),
         ),
         const SizedBox(width: 10),
@@ -3290,6 +3578,7 @@ class PbcColors {
 }
 
 class IllustrationAssets {
+  static const brandIcon = 'assets/brand/paybychance_icon.svg';
   static const onboardingRules = 'assets/illustrations/onboarding_rules.svg';
   static const onboardingPayment =
       'assets/illustrations/onboarding_payment.svg';
@@ -3333,7 +3622,9 @@ class Cycle {
     required this.owner,
     required this.description,
     required this.prize,
+    required this.prizeAmount,
     required this.ticketPrice,
+    required this.minutesLeft,
     required this.sold,
     required this.threshold,
     required this.strategy,
@@ -3346,7 +3637,9 @@ class Cycle {
   final String owner;
   final String description;
   final String prize;
+  final int prizeAmount;
   final int ticketPrice;
+  final int minutesLeft;
   final int sold;
   final int threshold;
   final String strategy;
@@ -3355,6 +3648,16 @@ class Cycle {
   final Color color;
 
   double get progress => sold / threshold;
+
+  String get timeLeft {
+    if (minutesLeft < 60) {
+      return '${minutesLeft}m left';
+    }
+
+    final hours = minutesLeft ~/ 60;
+    final minutes = minutesLeft % 60;
+    return minutes == 0 ? '${hours}h left' : '${hours}h ${minutes}m';
+  }
 }
 
 class Ticket {
@@ -3414,32 +3717,44 @@ class WalletEntry {
 class SampleData {
   static const onboarding = [
     OnboardingPageData(
-      title: 'See what you pay for.',
-      body: 'We show the price, prize, and how it works before you pay.',
+      title: 'Know the rules first.',
+      body:
+          'This app is for age 18+. See price, prize, and rules before you pay.',
       trustTitle: 'For age 18+',
-      trustBody: 'Read and accept the rules before you start.',
+      trustBody: 'You accept the rules and privacy before you start.',
       icon: Icons.rule_rounded,
-      trustIcon: Icons.verified_user_outlined,
+      trustIcon: Icons.verified_user_rounded,
       illustration: IllustrationAssets.onboardingRules,
       background: PbcColors.lavender,
       iconColor: PbcColors.purple,
     ),
     OnboardingPageData(
-      title: 'See your payment.',
-      body: 'After you pay, we show your receipt, ticket, and next step.',
-      trustTitle: 'Your money is checked',
-      trustBody: 'Your ticket shows after payment is confirmed.',
-      icon: Icons.receipt_long_rounded,
-      trustIcon: Icons.lock_outline_rounded,
+      title: 'Sign up with your phone.',
+      body: 'We send one short code. No long form.',
+      trustTitle: 'Your account is yours',
+      trustBody: 'The code helps keep your tickets safe.',
+      icon: Icons.phone_android_rounded,
+      trustIcon: Icons.sms_rounded,
       illustration: IllustrationAssets.onboardingPayment,
       background: Color(0xFFE7F7EC),
       iconColor: PbcColors.green,
     ),
     OnboardingPageData(
-      title: 'Know what is happening.',
-      body: 'See if your chance is open, closed, or has a winner.',
-      trustTitle: 'No hidden result',
-      trustBody: 'You see the result, even when you do not win.',
+      title: 'Pay and see receipt.',
+      body: 'Use wallet, card, or transfer. We show your payment number.',
+      trustTitle: 'No card details saved',
+      trustBody: 'Your ticket shows after payment is checked.',
+      icon: Icons.receipt_long_rounded,
+      trustIcon: Icons.lock_rounded,
+      illustration: IllustrationAssets.onboardingPayment,
+      background: Color(0xFFE7F7EC),
+      iconColor: PbcColors.green,
+    ),
+    OnboardingPageData(
+      title: 'Follow your ticket.',
+      body: 'See tickets sold, time left, and when a winner is picked.',
+      trustTitle: 'Live updates',
+      trustBody: 'Only paid tickets count.',
       icon: Icons.timeline_rounded,
       trustIcon: Icons.wifi_tethering_rounded,
       illustration: IllustrationAssets.onboardingLive,
@@ -3447,12 +3762,12 @@ class SampleData {
       iconColor: PbcColors.orange,
     ),
     OnboardingPageData(
-      title: 'If you win, we guide you.',
-      body: 'We show what you won, where it came from, and how to use it.',
-      trustTitle: 'Easy next step',
-      trustBody: 'Cash wins go to wallet. Shop wins can be spent at the shop.',
-      icon: Icons.emoji_events_rounded,
-      trustIcon: Icons.shield_outlined,
+      title: 'Get win messages.',
+      body: 'Turn on messages so we can tell you about tickets and wins.',
+      trustTitle: 'You choose alerts',
+      trustBody: 'Ticket, winner, and payment messages stay in the app.',
+      icon: Icons.notifications_active_rounded,
+      trustIcon: Icons.shield_rounded,
       illustration: IllustrationAssets.onboardingWinner,
       background: Color(0xFFF2EDFF),
       iconColor: PbcColors.purpleSoft,
@@ -3465,7 +3780,9 @@ class SampleData {
       owner: 'Mattoris Supermarts',
       description: 'Win shop credit for everyday store purchases.',
       prize: 'NGN 10,000',
+      prizeAmount: 10000,
       ticketPrice: 250,
+      minutesLeft: 85,
       sold: 164,
       threshold: 200,
       strategy: 'Winner is picked when 200 paid tickets are sold.',
@@ -3478,7 +3795,9 @@ class SampleData {
       owner: 'PayByChance',
       description: 'Win cash that goes straight to your wallet.',
       prize: 'NGN 50,000',
+      prizeAmount: 50000,
       ticketPrice: 250,
+      minutesLeft: 240,
       sold: 429,
       threshold: 600,
       strategy: 'Winner is picked from paid tickets only.',
@@ -3491,7 +3810,9 @@ class SampleData {
       owner: 'PayByChance Campaigns',
       description: 'Weekend chance with clear price, prize, and end time.',
       prize: 'NGN 25,000',
+      prizeAmount: 25000,
       ticketPrice: 250,
+      minutesLeft: 38,
       sold: 88,
       threshold: 120,
       strategy: 'We show how the winner is picked before you pay.',
