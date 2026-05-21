@@ -126,6 +126,7 @@ class _AppShellState extends State<AppShell> {
         onOpenCycle: _showPurchaseSheet,
         onScan: () => _selectTab(2),
         onExplore: () => _selectTab(1),
+        onGuide: _showTourSheet,
       ),
       ExplorePage(onOpenCycle: _showPurchaseSheet),
       ScanPage(onOpenCycle: _showPurchaseSheet),
@@ -289,6 +290,12 @@ class _AppShellState extends State<AppShell> {
         title: 'Quick guide',
         icon: Icons.lightbulb_outline_rounded,
         children: [
+          _TimelineRow(
+            title: 'First time',
+            body:
+                'Sign up, add money, buy one ticket, then follow your result.',
+            color: PbcColors.orange,
+          ),
           _TimelineRow(
             title: 'Home',
             body: 'See open chances and recent winners.',
@@ -571,6 +578,8 @@ class _SignupPhoneStep extends StatelessWidget {
             title: 'Your number is safe',
             body: 'We use it to log you in and send ticket messages.',
           ),
+          const SizedBox(height: 12),
+          const _TipCard(text: 'Tip: Use the phone number you always carry.'),
           const SizedBox(height: 20),
           _PrimaryFlowButton(
             label: 'Send code',
@@ -623,6 +632,8 @@ class _SignupCodeStep extends StatelessWidget {
             title: 'Code checked',
             body: 'Next, set your safety PIN.',
           ),
+          const SizedBox(height: 12),
+          const _TipCard(text: 'Tip: Do not share your code with anyone.'),
           const SizedBox(height: 20),
           _PrimaryFlowButton(
             label: 'Check code',
@@ -674,6 +685,7 @@ class _SignupDoneStep extends StatelessWidget {
             body: 'Use your PIN when you cash out or spend wins.',
             color: PbcColors.purple,
           ),
+          const _TipCard(text: 'Tip: Your PIN protects your money.'),
           const SizedBox(height: 20),
           _PrimaryFlowButton(
             label: 'Add money',
@@ -756,6 +768,7 @@ class _FirstRechargeScreenState extends State<FirstRechargeScreen> {
               body: 'Your money shows after payment is checked.',
               color: PbcColors.orange,
             ),
+            const _TipCard(text: 'Tip: Add money first, then buy ticket.'),
             const SizedBox(height: 20),
             _PrimaryFlowButton(
               label: _paid ? 'Buy first ticket' : 'Add ${formatNaira(_amount)}',
@@ -893,6 +906,8 @@ class _FirstTicketScreenState extends State<FirstTicketScreen> {
                 body:
                     'Buy only what you can afford. Your ticket and result stay in the app.',
               ),
+              const SizedBox(height: 12),
+              const _TipCard(text: 'Tip: One ticket gives one chance.'),
             ],
             const SizedBox(height: 20),
             _PrimaryFlowButton(
@@ -956,6 +971,8 @@ class _StartFlowShell extends StatelessWidget {
                   valueColor: const AlwaysStoppedAnimation(PbcColors.purple),
                 ),
               ),
+              const SizedBox(height: 12),
+              const _FirstUsePath(),
               const SizedBox(height: 20),
               Text(
                 title,
@@ -1000,6 +1017,118 @@ class _PrimaryFlowButton extends StatelessWidget {
       onPressed: onPressed,
       icon: Icon(icon),
       label: Text(label),
+    );
+  }
+}
+
+class _FirstUsePath extends StatelessWidget {
+  const _FirstUsePath();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: PbcColors.border),
+      ),
+      child: const Row(
+        children: [
+          _PathStep(number: '1', label: 'Sign up'),
+          _PathLine(),
+          _PathStep(number: '2', label: 'Add money'),
+          _PathLine(),
+          _PathStep(number: '3', label: 'Buy ticket'),
+          _PathLine(),
+          _PathStep(number: '4', label: 'See result'),
+        ],
+      ),
+    );
+  }
+}
+
+class _PathStep extends StatelessWidget {
+  const _PathStep({required this.number, required this.label});
+
+  final String number;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Column(
+        children: [
+          Container(
+            width: 26,
+            height: 26,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              color: PbcColors.lavender,
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              number,
+              style: const TextStyle(
+                color: PbcColors.purple,
+                fontWeight: FontWeight.w900,
+              ),
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PathLine extends StatelessWidget {
+  const _PathLine();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 10,
+      height: 2,
+      margin: const EdgeInsets.only(bottom: 22),
+      color: PbcColors.border,
+    );
+  }
+}
+
+class _TipCard extends StatelessWidget {
+  const _TipCard({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: PbcColors.orange.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.lightbulb_outline_rounded, color: PbcColors.orange),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(fontWeight: FontWeight.w800),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1116,11 +1245,13 @@ class HomePage extends StatelessWidget {
     required this.onOpenCycle,
     required this.onScan,
     required this.onExplore,
+    required this.onGuide,
   });
 
   final ValueChanged<Cycle> onOpenCycle;
   final VoidCallback onScan;
   final VoidCallback onExplore;
+  final VoidCallback onGuide;
 
   @override
   Widget build(BuildContext context) {
@@ -1130,6 +1261,8 @@ class HomePage extends StatelessWidget {
         _HeroPanel(onScan: onScan, onExplore: onExplore),
         const SizedBox(height: 16),
         const _ConfidenceStrip(),
+        const SizedBox(height: 12),
+        _NewCustomerGuideCard(onGuide: onGuide),
         const SizedBox(height: 18),
         Row(
           children: [
@@ -1516,6 +1649,12 @@ class WalletPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 14),
+              _WalletAction(
+                icon: Icons.add_card_rounded,
+                label: 'Add money',
+                onTap: () => _showAddMoneySheet(context),
+              ),
+              const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
@@ -1641,6 +1780,93 @@ class WalletPage extends StatelessWidget {
       context: context,
       builder: (context) =>
           _SimpleSheet(title: title, icon: icon, children: children),
+    );
+  }
+
+  static void _showAddMoneySheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => const WalletTopUpSheet(),
+    );
+  }
+}
+
+class WalletTopUpSheet extends StatefulWidget {
+  const WalletTopUpSheet({super.key});
+
+  @override
+  State<WalletTopUpSheet> createState() => _WalletTopUpSheetState();
+}
+
+class _WalletTopUpSheetState extends State<WalletTopUpSheet> {
+  int _amount = 2000;
+  bool _paid = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const _IconBadge(
+                  icon: Icons.add_card_rounded,
+                  color: PbcColors.purple,
+                ),
+                const SizedBox(width: 12),
+                Text(
+                  _paid ? 'Money added' : 'Add money',
+                  style: Theme.of(
+                    context,
+                  ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _WalletBalancePanel(
+              balance: _paid ? 18400 + _amount : 18400,
+              note: _paid ? 'New wallet money' : 'Current wallet',
+            ),
+            const SizedBox(height: 16),
+            if (!_paid)
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: [
+                  for (final amount in const [1000, 2000, 5000, 10000])
+                    ChoiceChip(
+                      label: Text(formatNaira(amount)),
+                      selected: _amount == amount,
+                      onSelected: (_) => setState(() => _amount = amount),
+                    ),
+                ],
+              )
+            else
+              const _TrustBanner(
+                icon: Icons.receipt_long_outlined,
+                title: 'Receipt saved',
+                body: 'Your money is ready. Payment number PBC-TOP-7781.',
+              ),
+            const SizedBox(height: 16),
+            _PrimaryFlowButton(
+              label: _paid ? 'Done' : 'Add ${formatNaira(_amount)}',
+              icon: _paid ? Icons.check_circle_outline : Icons.lock_outline,
+              onPressed: () {
+                if (_paid) {
+                  Navigator.of(context).pop();
+                  return;
+                }
+                setState(() => _paid = true);
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -2335,6 +2561,36 @@ class _ConfidenceStrip extends StatelessWidget {
               style: TextStyle(fontWeight: FontWeight.w700, height: 1.3),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NewCustomerGuideCard extends StatelessWidget {
+  const _NewCustomerGuideCard({required this.onGuide});
+
+  final VoidCallback onGuide;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: PbcColors.orange.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(18),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.lightbulb_outline_rounded, color: PbcColors.orange),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text(
+              'New here? See the simple guide anytime.',
+              style: TextStyle(fontWeight: FontWeight.w800, height: 1.3),
+            ),
+          ),
+          TextButton(onPressed: onGuide, child: const Text('Guide')),
         ],
       ),
     );

@@ -3,7 +3,7 @@ import 'package:paybychance_customer/main.dart';
 
 void main() {
   Future<void> tapVisible(WidgetTester tester, String text) async {
-    final finder = find.text(text);
+    final finder = find.text(text).last;
     await tester.ensureVisible(finder);
     await tester.tap(finder);
     await tester.pumpAndSettle();
@@ -24,6 +24,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Create account'), findsOneWidget);
+    expect(find.text('Sign up'), findsOneWidget);
+    expect(find.text('Add money'), findsOneWidget);
+    expect(find.text('Buy ticket'), findsWidgets);
     expect(find.text('Send code'), findsOneWidget);
   });
 
@@ -48,7 +51,7 @@ void main() {
     expect(find.text('Money added'), findsOneWidget);
 
     await tapVisible(tester, 'Buy first ticket');
-    expect(find.text('Buy ticket'), findsOneWidget);
+    expect(find.text('Buy ticket'), findsWidgets);
 
     await tapVisible(tester, 'Pay from wallet');
     expect(find.text('Ticket bought'), findsOneWidget);
@@ -56,6 +59,11 @@ void main() {
     await tapVisible(tester, 'Go to app');
 
     expect(find.text('Quick guide'), findsOneWidget);
+    expect(find.text('First time'), findsOneWidget);
+    expect(
+      find.text('Sign up, add money, buy one ticket, then follow your result.'),
+      findsOneWidget,
+    );
     expect(find.text('Home'), findsWidgets);
     expect(find.text('Explore'), findsWidgets);
     expect(find.text('Scan'), findsWidgets);
