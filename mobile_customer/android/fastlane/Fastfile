@@ -1,0 +1,68 @@
+default_platform(:android)
+
+def truthy(value)
+  %w[1 true yes y].include?(value.to_s.strip.downcase)
+end
+
+platform :android do
+  desc "Build a signed Android App Bundle for Google Play"
+  lane :build_release do |options|
+    command = "cd .. && flutter build appbundle --release"
+
+    build_name = options[:build_name].to_s.strip
+    build_number = options[:build_number].to_s.strip
+
+    command += " --build-name #{build_name}" unless build_name.empty?
+    command += " --build-number #{build_number}" unless build_number.empty?
+
+    sh(command)
+  end
+
+  desc "Upload the release bundle to Google Play"
+  lane :upload_to_play do |options|
+    package_name = ENV["PLAY_PACKAGE_NAME"].to_s.strip
+    package_name = "com.paybychance.customer" if package_name.empty?
+
+    track = options[:track].to_s.strip
+    track = ENV["PLAY_TRACK"].to_s.strip if track.empty?
+    track = "internal" if track.empty?
+
+    release_status = options[:release_status].to_s.strip
+    release_status = ENV["PLAY_RELEASE_STATUS"].to_s.strip if release_status.empty?
+    release_status = "draft" if release_status.empty?
+
+    json_key = ENV["PLAY_STORE_JSON_KEY_PATH"].to_s.strip
+    json_key = ENV["GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_PATH"].to_s.strip if json_key.empty?
+    json_key = "credentials/google-play-service.json" if json_key.empty?
+    json_key = File.expand_path(json_key, Dir.pwd)
+
+    aab_path = options[:aab].to_s.strip
+    aab_path = ENV["PLAY_AAB_PATH"].to_s.strip if aab_path.empty?
+    aab_path = "../build/app/outputs/bundle/release/app-release.aab" if aab_path.empty?
+    aab_path = File.expand_path(aab_path, Dir.pwd)
+
+    upload_store_listing = truthy(options[:upload_store_listing]) || truthy(ENV["PLAY_UPLOAD_STORE_LISTING"])
+
+    UI.user_error!("AAB file not found at #{aab_path}") unless File.exist?(aab_path)
+    UI.user_error!("Google Play service account JSON not found at #{json_key}") unless File.exist?(json_key)
+
+    upload_to_play_store(
+      package_name: package_name,
+      aab: aab_path,
+      json_key: json_key,
+      track: track,
+      release_status: release_status,
+      metadata_path: "fastlane/metadata/android",
+      skip_upload_metadata: !upload_store_listing,
+      skip_upload_changelogs: !upload_store_listing,
+      skip_upload_images: !upload_store_listing,
+      skip_upload_screenshots: !upload_store_listing
+    )
+  end
+
+  desc "Build and upload a Google Play release"
+  lane :build_and_upload do |options|
+    build_release(options)
+    upload_to_play(options)
+  end
+end

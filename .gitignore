@@ -13,6 +13,15 @@ mobile_customer/coverage/
 mobile_customer/android/app/debug/
 mobile_customer/android/app/profile/
 mobile_customer/android/app/release/
+mobile_customer/android/key.properties
+mobile_customer/android/keystore.properties
+mobile_customer/android/app/upload-keystore.jks
+mobile_customer/android/app/keystore/
+mobile_customer/android/credentials/
+mobile_customer/android/pc-app.json
+mobile_customer/android/play-store-service-account.json
+mobile_customer/android/fastlane/report.xml
+mobile_customer/android/fastlane/Preview.html
 
 # Laravel runtime and local secrets
 backend/.env

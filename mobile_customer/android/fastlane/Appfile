@@ -1,0 +1,2 @@
+package_name("com.paybychance.customer")
+json_key_file(ENV["PLAY_STORE_JSON_KEY_PATH"] || "credentials/google-play-service.json")

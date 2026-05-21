@@ -32,3 +32,17 @@ cd mobile_customer
 flutter analyze
 flutter test
 ```
+
+## Play Store Release
+
+The Android Play Store pipeline lives in `.github/workflows/playstore-release.yml`.
+It builds a signed AAB, can upload to the selected Play track, and can optionally
+publish the Fastlane store listing assets.
+
+Release notes and required secrets are documented in
+`mobile_customer/PLAY_STORE_RELEASE.md`. Store graphics are generated with:
+
+```powershell
+cd mobile_customer
+python tooling/generate_play_store_assets.py
+```

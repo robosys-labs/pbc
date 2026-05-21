@@ -1,0 +1,1 @@
+Initial PayByChance customer experience for guided onboarding, wallet funding, ticket purchase, live draw tracking, notifications, and reward claiming.

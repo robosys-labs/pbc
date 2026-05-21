@@ -1,16 +1,31 @@
 # PayByChance Customer App
 
-A new Flutter project.
+Flutter demo for the PayByChance customer journey: onboarding, first wallet
+funding, ticket purchase, draw proof, notifications, wallet trail, and reward
+claiming.
 
-## Getting Started
+## Run
 
-This project is a starting point for a Flutter application.
+```powershell
+flutter pub get
+flutter run
+```
 
-A few resources to get you started if this is your first Flutter project:
+## Verify
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```powershell
+flutter analyze
+flutter test
+flutter build appbundle --release
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Play Store
+
+See `PLAY_STORE_RELEASE.md` for the Android release workflow, required GitHub
+secrets, local credential paths, and Fastlane commands.
+
+Generate Play Store graphics and marketing assets with:
+
+```powershell
+python tooling/generate_play_store_assets.py
+```

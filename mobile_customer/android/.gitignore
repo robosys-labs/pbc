@@ -12,3 +12,10 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+keystore.properties
+pc-app.json
+play-store-service-account.json
+/credentials/
+/app/keystore/
+/fastlane/report.xml
+/fastlane/Preview.html

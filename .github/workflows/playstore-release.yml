@@ -1,0 +1,186 @@
+name: Android Play Store Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Google Play track
+        required: true
+        default: internal
+        type: choice
+        options:
+          - internal
+          - alpha
+          - beta
+          - production
+      release_status:
+        description: Release status
+        required: true
+        default: draft
+        type: choice
+        options:
+          - draft
+          - completed
+          - inProgress
+          - halted
+      upload_store_listing:
+        description: Upload Fastlane metadata and graphics
+        required: true
+        default: false
+        type: boolean
+      build_name:
+        description: Optional version name override, for example 1.0.0
+        required: false
+        type: string
+      build_number:
+        description: Optional version code override
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: playstore-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  android:
+    name: Build and publish Android AAB
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile_customer
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.2"
+          bundler-cache: false
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.35.7"
+          channel: stable
+          cache: true
+
+      - name: Install Flutter dependencies
+        run: flutter pub get
+
+      - name: Analyze and test
+        run: |
+          flutter analyze
+          flutter test
+
+      - name: Prepare Android signing
+        env:
+          ANDROID_UPLOAD_KEYSTORE_BASE64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "${ANDROID_UPLOAD_KEYSTORE_BASE64:-}" ] || [ -z "${ANDROID_KEYSTORE_PASSWORD:-}" ] || [ -z "${ANDROID_KEY_ALIAS:-}" ] || [ -z "${ANDROID_KEY_PASSWORD:-}" ]; then
+            echo "Missing Android signing secrets."
+            echo "Required: ANDROID_UPLOAD_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD"
+            exit 1
+          fi
+
+          printf "%s" "$ANDROID_UPLOAD_KEYSTORE_BASE64" | base64 --decode > android/app/upload-keystore.jks
+
+          cat > android/key.properties <<EOF
+          storeFile=upload-keystore.jks
+          storePassword=${ANDROID_KEYSTORE_PASSWORD}
+          keyAlias=${ANDROID_KEY_ALIAS}
+          keyPassword=${ANDROID_KEY_PASSWORD}
+          EOF
+
+          keytool -list -keystore android/app/upload-keystore.jks -storepass "$ANDROID_KEYSTORE_PASSWORD" >/dev/null
+
+      - name: Prepare Google Play credentials
+        env:
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_B64: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_B64 }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -euo pipefail
+
+          mkdir -p android/credentials
+
+          if [ -n "${GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_B64:-}" ]; then
+            printf "%s" "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_B64" | base64 --decode > android/credentials/google-play-service.json
+          elif [ -n "${GOOGLE_PLAY_SERVICE_ACCOUNT_JSON:-}" ]; then
+            printf "%s" "$GOOGLE_PLAY_SERVICE_ACCOUNT_JSON" > android/credentials/google-play-service.json
+          else
+            echo "Missing Google Play service account secret."
+            echo "Set GOOGLE_PLAY_SERVICE_ACCOUNT_JSON_B64 or GOOGLE_PLAY_SERVICE_ACCOUNT_JSON."
+            exit 1
+          fi
+
+          python3 -m json.tool android/credentials/google-play-service.json >/dev/null
+          echo "PLAY_STORE_JSON_KEY_PATH=$PWD/android/credentials/google-play-service.json" >> "$GITHUB_ENV"
+
+      - name: Resolve version
+        id: version
+        env:
+          BUILD_NAME_INPUT: ${{ inputs.build_name }}
+          BUILD_NUMBER_INPUT: ${{ inputs.build_number }}
+        run: |
+          set -euo pipefail
+
+          PUBSPEC_VERSION="$(grep '^version:' pubspec.yaml | awk '{print $2}')"
+          DEFAULT_BUILD_NAME="${PUBSPEC_VERSION%%+*}"
+
+          BUILD_NAME="${BUILD_NAME_INPUT:-$DEFAULT_BUILD_NAME}"
+
+          if [ -n "${BUILD_NUMBER_INPUT:-}" ]; then
+            BUILD_NUMBER="$BUILD_NUMBER_INPUT"
+          else
+            DATE_PREFIX="$(date -u +%y%m%d)"
+            RUN_SUFFIX="$(printf "%03d" "$((GITHUB_RUN_NUMBER % 1000))")"
+            BUILD_NUMBER="${DATE_PREFIX}${RUN_SUFFIX}"
+          fi
+
+          echo "build_name=$BUILD_NAME" >> "$GITHUB_OUTPUT"
+          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "Building version ${BUILD_NAME}+${BUILD_NUMBER}"
+
+      - name: Build Android App Bundle
+        run: flutter build appbundle --release --build-name "${{ steps.version.outputs.build_name }}" --build-number "${{ steps.version.outputs.build_number }}"
+
+      - name: Install Fastlane
+        run: gem install fastlane --no-document
+
+      - name: Upload to Google Play
+        env:
+          PLAY_PACKAGE_NAME: com.paybychance.customer
+          PLAY_TRACK: ${{ inputs.track }}
+          PLAY_RELEASE_STATUS: ${{ inputs.release_status }}
+          PLAY_UPLOAD_STORE_LISTING: ${{ inputs.upload_store_listing }}
+        run: |
+          cd android
+          fastlane upload_to_play \
+            track:"$PLAY_TRACK" \
+            release_status:"$PLAY_RELEASE_STATUS" \
+            upload_store_listing:"$PLAY_UPLOAD_STORE_LISTING" \
+            aab:"../build/app/outputs/bundle/release/app-release.aab"
+
+      - name: Upload AAB artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: paybychance-android-aab
+          path: mobile_customer/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: ignore
+          retention-days: 7
